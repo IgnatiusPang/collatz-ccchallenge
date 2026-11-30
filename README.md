@@ -13,7 +13,7 @@ Every folder is a self-contained Lake package (`lean-toolchain`, `lakefile.toml`
 | [`Chamberland1996/`](Chamberland1996/README.md) | `chamberland1996-dcdis` | Yes | Lemmas 2.1–2.2, Theorems 3.1, 3.2, 3.3, 4.2, 4.3, 4.4, 6.1 | Full primary PDF audited; Lebesgue-null part of Theorem 3.2 explicitly parameterized on `SingerBlokhLyubichOnI2` |
 | [`Crandall1978/`](Crandall1978/README.md) | `crandall1978` | Yes + Mathlib-free `2^28` sieve | Theorems 2.1, 4.1, 5.1, Lemma 6.1, Theorems 6.1, 7.1, 7.2, 7.3 (`k > 17985`), Section 8 (`qx + r`, `1093`, `3511`) | Unconditional `2^28` kernel sieve floor bundled; numbered theorems cross-checked against `lagarias1963-1999` (p. 21) |
 | [`HicksMullenYucasZavislak2008/`](HicksMullenYucasZavislak2008/README.md) | `hmyz2008` | Yes | Bitmask equivalence, Theorem 5.2 (any field `F`), Main `𝔽₂[X]` theorem, Lemma 3.4, Proposition 4.3 | Complete over all nonzero `𝔽₂[X]` and monic `F[X]`; cross-checked against `lagarias2000-2009` (pp. 13–14) |
-| [`Tao2022/`](Tao2022/README.md) | `tao2022` | Yes | Theorem 1.3 (`f : ℕ → ℝ`), Theorem 1.6 (odd Syracuse), Propositions 1.11, 1.14, 1.17, 7.1, 7.3, Lemmas 1.12, 2.1, 2.2, 4.1, 6.2, 7.2, 7.4 | Unconditional proof of Theorems 1.3 & 1.6 via epoch-pigeonhole Fourier decay and `K_coarse` coupling |
+| [`Tao2022/`](Tao2022/README.md) | `tao2022` | Yes | Theorems 1.3 (`f : ℕ → ℝ`), 1.6, 3.1, Propositions 1.11, 1.14, 1.17, 7.1, 7.3, 7.8, Corollary 6.3, Lemmas 1.12, 2.1, 2.2, 4.1, 6.2, 7.2, 7.4, 7.6–7.10 | Full primary-paper method across Sections 1–7 (`Theorem 3.1`, `Hold`/`Stop`, Prop 7.8 monotonicity, Lemma 6.2/Cor 6.3, and `K_coarse` coupling) |
 
 ## Reproducing & Auditing Any Folder
 

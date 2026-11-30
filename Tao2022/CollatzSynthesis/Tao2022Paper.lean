@@ -2,6 +2,12 @@
 Copyright (c) 2026 Ignatius Pang.
 SPDX-License-Identifier: Apache-2.0
 -/
+import CollatzSynthesis.TaoSection3Theorem31
+import CollatzAnalytic.TaoLemma22Chernoff
+import CollatzAnalytic.TaoSection7Triangles
+import CollatzAnalytic.TaoSection7HoldingTime
+import CollatzAnalytic.TaoSection7Monotonicity
+import CollatzAnalytic.TaoSection6Reduction
 import CollatzSynthesis.TaoAlmostBoundedProof
 
 /-!
@@ -14,7 +20,7 @@ Structured index and faithfulness wrappers matching Terence Tao,
 * **Section 1 (Introduction & Main Theorems):**
   - `tao_conjecture_1_1` (Conjecture 1.1: Collatz conjecture)
   - `tao_theorem_1_3_harmonic`, `tao_theorem_1_3`, `tao_theorem_1_3_compl`
-    (Theorem 1.3: `Col_min(N) < f(N)` for log-a.e. `N`, for any `f : ℕ → ℝ` with `f → +∞`)
+    (Theorem 1.3: `Col_min(N) < f(N)` for log-a.e. `N`, derived directly from `Theorem 3.1`)
   - `tao_conjecture_1_5` (Conjecture 1.5: Syracuse formulation)
   - `tao_theorem_1_6_odd` (Theorem 1.6: `Syr_min(N) < f(N)` for log-a.e. odd `N`)
   - `tao_proposition_1_11` (Proposition 1.11: stabilisation of first passage)
@@ -23,20 +29,24 @@ Structured index and faithfulness wrappers matching Terence Tao,
   - `tao_proposition_1_17` (Proposition 1.17: superpolynomial Fourier decay at all levels)
 * **Section 2 (Notation and Preliminaries):**
   - `tao_lemma_2_1_forward`, `tao_lemma_2_1_backward`, `tao_lemma_2_1_cylinder` (Lemma 2.1)
-  - `tao_lemma_2_2_chernoff_lower`, `tao_lemma_2_2_chernoff_upper`,
-    `tao_lemma_2_2_chernoff_dev` (Lemma 2.2 specialized to `Geom(2)^m`)
+  - `tao_lemma_2_2_tail`, `tao_lemma_2_2_pointwise` (Lemma 2.2: general random-walk Chernoff & CLT),
+    and `tao_lemma_2_2_chernoff_lower`, `tao_lemma_2_2_chernoff_upper`,
+    `tao_lemma_2_2_chernoff_dev` (specialized to `Geom(2)^m`)
 * **Section 3 (Reduction to Stabilisation of First Passage):**
+  - `tao_theorem_3_1_syracuse`, `tao_theorem_3_1_collatz` (Theorem 3.1 quantitative `O((log N₀)^(-c))` bound)
   - `tao_section_3_odd_tightness`, `tao_section_3_collatz_tightness`,
     `tao_section_3_almost_bounded`
 * **Section 4 (`3`-adic Distribution of Iterates):**
   - `tao_section_4_mod_three_pow`, `tao_lemma_4_1_tail_bound` (Lemma 4.1)
-* **Section 6 (Injectivity of Offsets):**
-  - `tao_lemma_6_2_injectivity` (Lemma 6.2)
+* **Section 6 (Injectivity & Fine-Scale Separation):**
+  - `tao_lemma_6_2_injectivity`, `tao_lemma_6_2_injectivity_rat` (Lemma 6.2)
+  - `tao_corollary_6_3_separation` (Corollary 6.3 on `0.9 n ≤ m ≤ n`)
 * **Section 7 (Decay of Fourier Coefficients):**
-  - `tao_proposition_7_1` (Proposition 7.1)
-  - `tao_lemma_7_2` (Lemma 7.2)
-  - `tao_proposition_7_3` (Proposition 7.3)
-  - `tao_lemma_7_4_wall`, `tao_lemma_7_4_moat` (Lemma 7.4)
+  - `tao_proposition_7_1` (Proposition 7.1), `tao_lemma_7_2` (Lemma 7.2)
+  - `tao_proposition_7_3` (Proposition 7.3), `tao_lemma_7_4_wall`, `tao_lemma_7_4_moat` (Lemma 7.4)
+  - `tao_lemma_7_6_hold` (Lemma 7.6), `tao_lemma_7_7_stop` (Lemma 7.7),
+    `tao_proposition_7_8_mono` (Proposition 7.8: Monotonicity),
+    `tao_lemma_7_9_many_triangles_white` (Lemma 7.9), `tao_lemma_7_10_large_triangles` (Lemma 7.10)
 -/
 
 namespace CollatzSynthesis
@@ -54,29 +64,6 @@ open Classical
 /-- **Tao (2022), Conjecture 1.1 (`collatz`):** Every `n ≥ 1` reaches `1` under `collatz`. -/
 def tao_conjecture_1_1 : Prop :=
   CollatzConjecture
-
-/-- Minimal value attained along the Collatz orbit of `n`: `Col_min(n) = inf_k T^k(n)`. -/
-noncomputable def collatzMin (n : ℕ) : ℕ :=
-  sInf { m : ℕ | ∃ k : ℕ, iterCollatz k n = m }
-
-theorem collatzMin_attained (n : ℕ) : ∃ k : ℕ, iterCollatz k n = collatzMin n := by
-  have hne : ({ m : ℕ | ∃ k : ℕ, iterCollatz k n = m }).Nonempty :=
-    ⟨iterCollatz 0 n, 0, rfl⟩
-  exact Nat.sInf_mem hne
-
-theorem collatzMin_le_iter (k n : ℕ) : collatzMin n ≤ iterCollatz k n :=
-  Nat.sInf_le ⟨k, rfl⟩
-
-theorem collatzMin_lt_real_iff (n : ℕ) (r : ℝ) :
-    (collatzMin n : ℝ) < r ↔ ∃ k : ℕ, (iterCollatz k n : ℝ) < r := by
-  constructor
-  · intro hlt
-    obtain ⟨k, hk⟩ := collatzMin_attained n
-    exact ⟨k, by simpa [hk] using hlt⟩
-  · rintro ⟨k, hk⟩
-    have hle : (collatzMin n : ℝ) ≤ (iterCollatz k n : ℝ) := by
-      exact_mod_cast collatzMin_le_iter k n
-    exact lt_of_le_of_lt hle hk
 
 private theorem harmonic_div_log_tendsto_one :
     Filter.Tendsto (fun N : ℕ => (harmonic N : ℝ) / Real.log (N : ℝ)) Filter.atTop (nhds 1) := by
@@ -270,15 +257,6 @@ theorem tao_theorem_1_3_harmonic (f : ℕ → ℝ)
   have hfl_le : (Nat.floor (f n) : ℝ) ≤ f n := Nat.floor_le (by linarith)
   linarith
 
-/-- **Tao (2022), Theorem 1.3 (`main` — Almost all Collatz orbits attain almost bounded values):**
-    Let `f : ℕ → ℝ` satisfy `f(N) → +∞`. Then `(1 / log N) ∑_{n ≤ N, Col_min(n) ≥ f(n)} 1/n → 0`. -/
-theorem tao_theorem_1_3 (f : ℕ → ℝ)
-    (hf : Filter.Tendsto f Filter.atTop Filter.atTop) :
-    Filter.Tendsto
-      (fun N : ℕ => (logWeight (fun n => ¬ ((collatzMin n : ℝ) < f n)) N : ℝ) / Real.log (N : ℝ))
-      Filter.atTop (nhds 0) :=
-  logWeight_div_log_of_div_harmonic (tao_theorem_1_3_harmonic f hf)
-
 /-- Complementary density-`1` statement of **Tao (2022), Theorem 1.3**:
     `(1 / log N) ∑_{n ≤ N, Col_min(n) < f(n)} 1/n → 1`. -/
 theorem tao_theorem_1_3_compl (f : ℕ → ℝ)
@@ -303,57 +281,6 @@ theorem tao_theorem_1_3_compl (f : ℕ → ℝ)
 /-- **Tao (2022), Conjecture 1.5 (`collatz-syr`):** Every odd `n ≥ 1` reaches `1` under `iterSyracuse`. -/
 def tao_conjecture_1_5 : Prop :=
   ∀ n : ℕ, 1 ≤ n → n % 2 = 1 → ∃ t : ℕ, iterSyracuse t n = 1
-
-/-- Minimal value attained along the odd Syracuse orbit of `n`: `Syr_min(n) = inf_t Syr^t(n)`. -/
-noncomputable def syracuseMin (n : ℕ) : ℕ :=
-  sInf { m : ℕ | ∃ t : ℕ, iterSyracuse t n = m }
-
-theorem syracuseMin_attained (n : ℕ) : ∃ t : ℕ, iterSyracuse t n = syracuseMin n := by
-  have hne : ({ m : ℕ | ∃ t : ℕ, iterSyracuse t n = m }).Nonempty :=
-    ⟨iterSyracuse 0 n, 0, rfl⟩
-  exact Nat.sInf_mem hne
-
-theorem syracuseMin_le_iter (t n : ℕ) : syracuseMin n ≤ iterSyracuse t n :=
-  Nat.sInf_le ⟨t, rfl⟩
-
-theorem syracuseMin_lt_real_iff (n : ℕ) (r : ℝ) :
-    (syracuseMin n : ℝ) < r ↔ ∃ t : ℕ, (iterSyracuse t n : ℝ) < r := by
-  constructor
-  · intro hlt
-    obtain ⟨t, ht⟩ := syracuseMin_attained n
-    exact ⟨t, by simpa [ht] using hlt⟩
-  · rintro ⟨t, ht⟩
-    have hle : (syracuseMin n : ℝ) ≤ (iterSyracuse t n : ℝ) := by
-      exact_mod_cast syracuseMin_le_iter t n
-    exact lt_of_le_of_lt hle ht
-
-/-- **Tao (2022), Theorem 1.6 (`main-syr` — Almost all Syracuse orbits attain almost bounded values):**
-    For every `f : ℕ → ℝ` with `f(N) → +∞`, the odd integers in `[1, N]` failing `Syr_min(n) < f(n)`
-    satisfy `(1 / log N) ∑_{n ≤ N, odd, Syr_min(n) ≥ f(n)} 1/n → 0`. -/
-theorem tao_theorem_1_6_odd (f : ℕ → ℝ)
-    (hf : Filter.Tendsto f Filter.atTop Filter.atTop) :
-    Filter.Tendsto
-      (fun N : ℕ =>
-        (logWeight (fun n => n % 2 = 1 ∧ ¬ ((syracuseMin n : ℝ) < f n)) N : ℝ) / Real.log (N : ℝ))
-      Filter.atTop (nhds 0) := by
-  apply logWeight_div_log_of_div_harmonic
-  apply tendsto_div_harmonic_zero_of_prefix
-  intro ε hε
-  have hOddT :=
-    firstPassageStabilization_implies_oddSyracuseTightness syracuse_first_passage_stabilization
-  obtain ⟨B, N₁, hN₁⟩ := hOddT (ε / 2) (by linarith)
-  obtain ⟨M₀, hM₀⟩ := Filter.eventually_atTop.mp (Filter.tendsto_atTop.mp hf ((B + 1 : ℕ) : ℝ))
-  refine ⟨fun n => n % 2 = 1 ∧ ¬ ∃ t, iterSyracuse t n ≤ B, inferInstance, M₀, N₁, ?_, hN₁⟩
-  intro n hn ⟨hn_odd, hp⟩
-  refine ⟨hn_odd, ?_⟩
-  rintro ⟨t, ht⟩
-  apply hp
-  rw [syracuseMin_lt_real_iff]
-  refine ⟨t, ?_⟩
-  have hf_ge : ((B + 1 : ℕ) : ℝ) ≤ f n := hM₀ n (by omega)
-  have ht_real : (iterSyracuse t n : ℝ) ≤ (B : ℝ) := by exact_mod_cast ht
-  have hB1 : (B : ℝ) + 1 = ((B + 1 : ℕ) : ℝ) := by push_cast; ring
-  linarith
 
 /-- **Tao (2022), Proposition 1.11 (`transport` — Stabilisation of first passage):**
     Logarithmic shell stabilization `SyracuseFirstPassageStabilization`. -/
@@ -382,13 +309,13 @@ theorem tao_proposition_1_14 :
           syracIterDist m k₀ (projMod3Pow k₁ k₀ hk01 w)| ≤
         C * (k₀ : ℝ) ^ (-(A : ℝ)) := by
   intro A
-  obtain ⟨C, hC, h⟩ := syracIterDist_fine_scale_osc_decay A
+  obtain ⟨C, hC, h⟩ := CollatzAnalytic.tao_proposition_1_14 A
   exact ⟨C, hC, fun k₀ k₁ m hk₀ hk01 hm => by convert h k₀ k₁ m hk₀ hk01 hm⟩
 
 /-- **Tao (2022), Proposition 1.17 (`f-decay` — Decay of characteristic function):**
     Superpolynomial decay `O_A(N^(-A))` of `syracIterCharAt N m ξ` for `3 ∤ ξ`. -/
 theorem tao_proposition_1_17 : AllLevelFourierDecay :=
-  syracIterChar_superpoly_decay
+  CollatzAnalytic.tao_proposition_1_17
 
 /-! ## Section 2: Notation and Preliminaries (`Lemma 2.1`, `Lemma 2.2`) -/
 
@@ -416,6 +343,26 @@ theorem tao_lemma_2_1_backward {m z : ℕ} (hm : 1 ≤ m) (hz_pos : 1 ≤ z) (hz
 theorem tao_lemma_2_1_cylinder (as : List ℕ) (has : ∀ a ∈ as, 1 ≤ a) :
     ∃! r : ℕ, r < 2 ^ (as.sum + 1) ∧ r % 2 = 1 ∧ syracuseValTuple as.length r = as :=
   exists_unique_syracuse_cylinder as has
+
+/-- **Tao (2022), Lemma 2.2 (`chern`, general multidimensional Chernoff tail):**
+    Tail bound `C₁ · taoG n (c₁ · λ)` for arbitrary non-degenerate/exp-tail discrete random walks. -/
+theorem tao_lemma_2_2_tail {d : ℕ} (hd : 1 ≤ d) {p : (Fin d → ℤ) → ℝ} {c₀ C₀ : ℝ}
+    (hp : IsDiscretePMF d p) (htail : HasExpTail p c₀ C₀) :
+    ∃ c₁ C₁ : ℝ, 0 < c₁ ∧ 0 < C₁ ∧ ∀ (n : ℕ) (lam : ℝ), 0 ≤ lam →
+      (∑' L : Fin d → ℤ,
+        if lam ≤ vecL2Norm (fun i => (L i : ℝ) - (n : ℝ) * pmfMean p i) then pmfConv p n L else 0) ≤
+        C₁ * taoG n (c₁ * lam) :=
+  CollatzAnalytic.tao_lemma_2_2_tail hd hp htail
+
+/-- **Tao (2022), Lemma 2.2 (`chern`, multidimensional pointwise local limit / concentration):**
+    Local bound `C₁ · max(n,1)^(-d/2) · taoG n (c₁ · ‖L - n μ‖)`. -/
+theorem tao_lemma_2_2_pointwise {d : ℕ} (hd : 1 ≤ d) {p : (Fin d → ℤ) → ℝ} {c₀ C₀ : ℝ}
+    (hp : IsDiscretePMF d p) (htail : HasExpTail p c₀ C₀) (hnd : IsNonDegenerate p) :
+    ∃ c₁ C₁ : ℝ, 0 < c₁ ∧ 0 < C₁ ∧ ∀ (n : ℕ) (L : Fin d → ℤ),
+      pmfConv p n L ≤
+        C₁ * (max n 1 : ℝ) ^ (-(d : ℝ) / 2) *
+          taoG n (c₁ * vecL2Norm (fun i => (L i : ℝ) - (n : ℝ) * pmfMean p i)) :=
+  CollatzAnalytic.tao_lemma_2_2_pointwise hd hp htail hnd
 
 /-- **Tao (2022), Lemma 2.2 (`chern`, lower tail on `Geom(2)^m`):**
     Exponential concentration below `7m/4`. -/
@@ -472,7 +419,7 @@ theorem tao_lemma_4_1_tail_bound {a b m M_max : ℕ} (ha : 1 ≤ a) (hab : a ≤
         ((1 / 2 : ℝ) * Real.log ((b : ℝ) / (a : ℝ)) + (2 : ℝ) ^ (3 * M_max + 1) / (a : ℝ)) :=
   oddShell_sumSyracuseVal_gt_le ha hab hm
 
-/-! ## Section 6: Injectivity of Offsets (`Lemma 6.2`) -/
+/-! ## Section 6: Injectivity & Fine-Scale Separation (`Lemma 6.2`, `Corollary 6.3`) -/
 
 /-- **Tao (2022), Lemma 6.2 (`inj` — Injectivity of rescaled Syracuse offsets):**
     Fixed-length, fixed-sum positive valuation tuples are uniquely determined by `syracIterScaledNat`. -/
@@ -482,7 +429,30 @@ theorem tao_lemma_6_2_injectivity :
       syracIterScaledNat l₁.sum l₁ = syracIterScaledNat l₂.sum l₂ → l₁ = l₂ :=
   syracIterScaledNat_injective
 
-/-! ## Section 7: Decay of Fourier Coefficients (`Proposition 7.1` – `Lemma 7.4`) -/
+/-- **Tao (2022), Lemma 6.2 (`inj`, rational formulation):**
+    Distinct positive valuation tuples of the same length yield distinct rationals
+    `syracOffsetRat l = ∑_{r < m} 3^r / 2^{A_{r+1}}`. -/
+theorem tao_lemma_6_2_injectivity_rat {l₁ l₂ : List ℕ} (hlen : l₁.length = l₂.length)
+    (hpos₁ : ∀ a ∈ l₁, 1 ≤ a) (hpos₂ : ∀ a ∈ l₂, 1 ≤ a)
+    (heq : syracOffsetRat l₁ = syracOffsetRat l₂) : l₁ = l₂ :=
+  CollatzAnalytic.tao_lemma_6_2_injectivity_rat hlen hpos₁ hpos₂ heq
+
+/-- **Tao (2022), Corollary 6.3 (Fine-scale separation on `[0.9 n, n]`):**
+    Total-variation distance between `syracIterDist k n` and its projection to `ZMod (3^m)`
+    is `O_A(m^(-A))` for `0.9 n ≤ m ≤ n ≤ k`. -/
+theorem tao_corollary_6_3_separation :
+    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ m n k : ℕ, 1 ≤ m → (hmn : m ≤ n) → 9 * n ≤ 10 * m → n ≤ k →
+      letI : NeZero (3 ^ n) := ⟨pow_ne_zero n (by decide)⟩
+      letI : NeZero (3 ^ m) := ⟨pow_ne_zero m (by decide)⟩
+      ∑ w : ZMod (3 ^ n),
+        |syracIterDist k n w - (1 / (3 : ℝ) ^ (n - m)) *
+          syracIterDist k m (projMod3Pow n m hmn w)| ≤
+        C * (m : ℝ) ^ (-(A : ℝ)) := by
+  intro A
+  obtain ⟨C, hC, h⟩ := CollatzAnalytic.tao_corollary_6_3_separation A
+  exact ⟨C, hC, fun m n k hm hmn h910 hnk => by convert h m n k hm hmn h910 hnk⟩
+
+/-! ## Section 7: Decay of Fourier Coefficients (`Proposition 7.1` – `Lemma 7.10`) -/
 
 /-- **Tao (2022), Proposition 7.1 (`key` — Paired geometric upper bound):**
     Bounds `‖syracIterShiftChar‖` by `whiteBeta ^ R` plus the probability of fewer than `R` white steps. -/
@@ -491,7 +461,7 @@ theorem tao_proposition_7_1 (n t L m rem R : ℕ) (htm : t + 2 * m ≤ n)
     ‖syracIterShiftChar n t L (2 * m + rem) ξ‖ ≤
       whiteBeta ^ R +
         geomPairTupleExpect m (fun cs => if whiteCount n t L ξ cs < R then 1 else 0) :=
-  norm_syracIterChar_shift_le_pair_expect n t L m rem R htm ξ
+  CollatzAnalytic.tao_proposition_7_1 n t L m rem R htm ξ
 
 /-- **Tao (2022), Lemma 7.2 (Cancellation for white points):**
     Every white step attenuates the paired characteristic factor by `≤ whiteRho < 1`. -/
@@ -508,20 +478,22 @@ theorem tao_proposition_7_3
     {ξ : ZMod (3 ^ N)} (hξ : ¬ 3 ∣ ξ.val)
     (hkt : t_s + k_s = N) (hms_eq : m_s = (99 * k_s) / 200) (hk_big : 20000 ≤ k_s)
     (hR1 : 1 ≤ R_stage) (hB1 : 1 ≤ B_skip)
-    (hL2_eq : L₂ = Nat.log 2 k_s + 2) (hL2_big : 2 ≤ L₂)
+    (hL2_eq : L₂ = Nat.log 2 k_s + 2) (hL2_big : max 1000 kc710 ≤ L₂)
     (hC_eq : C_max = 8 * L₂) (hS_eq : S_log = L₂ ^ 14)
-    (hKep_eq : K_ep = 2 + 3 * R_stage + B_skip)
-    (hB_eq : B = 8 * K_ep * C_max * S_log)
-    (hu_gt : 16 * K_ep < u_star ^ 2)
+    (hKep_eq : K_ep = 4 + 4 * R_stage + B_skip)
+    (hB_eq : B = 16 * K_ep * C_max * S_log)
+    (hu_gt : 32 * K_ep < u_star ^ 2)
     (hm_thresh : K_ep * ((treeThresh B u_star) ^ 2 + 1) ≤ m_s / 200)
     (hdev_thresh : (Nat.sqrt m_s : ℝ) * (L₂ : ℝ) + ((C_max + 4) * L₂ ^ 3 : ℝ) ≤ (k_s : ℝ) / 100) :
     geomPairTupleExpect m_s
         (fun cs => if whiteCount N t_s L₀ ξ cs < R_stage then (1 : ℝ) else 0) ≤
-      9 * (m_s : ℝ) * (2 / 3 : ℝ) ^ (C_max + 1) +
+      (m_s : ℝ) * (4 * (4 / 5 : ℝ) ^ C_max) +
         2 * ((m_s : ℝ) ^ 2) * Real.exp (-((L₂ : ℝ) ^ 2) / 800) +
         (1 / 2 : ℝ) ^ B_skip +
-        (K_ep : ℝ) ^ 2 * (L₂ : ℝ) ^ 2 * ((6000 : ℝ) * ((L₂ : ℝ) * (C_max : ℝ)) / (S_log : ℝ)) :=
-  stage_whiteCount_prob_bound hξ hkt hms_eq hk_big hR1 hB1 hL2_eq hL2_big hC_eq hS_eq
+        (K_ep : ℝ) ^ 2 * (L₂ : ℝ) ^ 2 *
+          (4 * c1_710 * ((L₂ : ℝ) * (C_max : ℝ)) / (S_log : ℝ) +
+            c1_710 * (2 : ℝ) ^ (2 * L₂) * Real.exp (-((L₂ : ℝ) ^ 2))) :=
+  CollatzAnalytic.tao_proposition_7_3 hξ hkt hms_eq hk_big hR1 hB1 hL2_eq hL2_big hC_eq hS_eq
     hKep_eq hB_eq hu_gt hm_thresh hdev_thresh
 
 /-- **Tao (2022), Lemma 7.4 (black wall structure):**
@@ -546,6 +518,73 @@ theorem tao_lemma_7_4_moat {n k l_wall t : ℕ} (hk15 : 15 ≤ k) (hk : k ≤ n)
     (3 : ℤ) ^ (k - 14) ≤
       |symRep (3 ^ (k - 2)) (projMod3Pow n (k - 2) (by omega) (ξ * (halfMod3Pow n) ^ (l_wall + t)))| :=
   white_moat_right_of_wall hk15 hk ht1 ht19 ξ hwall_odd hwall_bd
+
+/-- **Tao (2022), Lemma 7.6 (`hold` — Holding-time concentration):**
+    Pointwise and tail concentration bounds for `pmfConv holdPMF m` around `(4m, 16m)`. -/
+theorem tao_lemma_7_6_hold :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      (∀ (m : ℕ) (L : Fin 2 → ℤ),
+        pmfConv holdPMF m L ≤
+          C * (max m 1 : ℝ) ^ (-(1 : ℝ)) *
+            taoG m (c * vecL2Norm (fun i => (L i : ℝ) - (m : ℝ) * (if i = 0 then 4 else 16)))) ∧
+      (∀ (m : ℕ) (lam : ℝ), 0 ≤ lam →
+        (∑' L : Fin 2 → ℤ,
+          if lam ≤ vecL2Norm (fun i => (L i : ℝ) - (m : ℝ) * (if i = 0 then 4 else 16))
+          then pmfConv holdPMF m L else 0) ≤ C * taoG m (c * lam)) :=
+  CollatzAnalytic.tao_lemma_7_6_hold
+
+/-- **Tao (2022), Lemma 7.7 (`stop` — Stopped holding-time concentration):**
+    Pointwise and tail concentration for `stopAt r` around `(r, 4r)`. -/
+theorem tao_lemma_7_7_stop :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      (∀ (r : ℕ) (v : Fin 2 → ℤ),
+        stopAt r v ≤
+          C * (max r 1 : ℝ) ^ (-(1 / 2 : ℝ)) *
+            taoG r (c * |(v 1 : ℝ) - 4 * (r : ℝ)|) * Real.exp (-c * |(v 0 : ℝ) - (r : ℝ)|)) ∧
+      (∀ (r : ℕ) (lam : ℝ), 0 ≤ lam →
+        (∑' v : Fin 2 → ℤ, if lam ≤ |(v 1 : ℝ) - 4 * (r : ℝ)| then stopAt r v else 0) ≤
+          C * taoG r (c * lam)) :=
+  CollatzAnalytic.tao_lemma_7_7_stop
+
+/-- **Tao (2022), Proposition 7.8 (`Monotonicity` — Recursion on `taoQMon`):**
+    Stagewise contraction `taoQMon n ξ J q m ≤ (1/2)^(32A+32) * taoQMon n ξ J q (m-1)`. -/
+theorem tao_proposition_7_8_mono
+    {n J A R_stage q m : ℕ} {ξ : ZMod (3 ^ n)}
+    (hJn : n = 2 * J) (hξ : ¬ 3 ∣ ξ.val) (hR1 : 1 ≤ R_stage)
+    (hwb : whiteBeta ^ R_stage ≤ (1 / 2 : ℝ) ^ (32 * A + 33))
+    (hm1 : 1 ≤ m) (hmq : m ≤ q)
+    (hreq : max (100 + kc710) (2 ^ (32 * A + 56 + Nat.ceil c1_710) + 4 * R_stage + 40) ≤
+      Nat.sqrt (Nat.sqrt (Nat.log 2 (stageK (2 * J) (q - m)) + 2))) :
+    taoQMon n ξ J q m ≤ (1 / 2 : ℝ) ^ (32 * A + 32) * taoQMon n ξ J q (m - 1) ∧
+      taoQMon n ξ J q m ≤ taoQMon n ξ J q (m - 1) :=
+  CollatzAnalytic.tao_proposition_7_8_mono hJn hξ hR1 hwb hm1 hmq hreq
+
+/-- **Tao (2022), Lemma 7.9 (Many triangles force white points):**
+    Supermartingale bound for encountering `< R₀` white steps with `≥ K₀` triangle exits. -/
+theorem tao_lemma_7_9_many_triangles_white (n t L m R₀ K₀ B : ℕ)
+    (htm : t + 2 * m + 15 ≤ n) (hK : 2 + 2 * R₀ + B ≤ K₀)
+    {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) :
+    geomPairTupleExpect m (fun cs =>
+        if whiteCount n t L ξ cs < R₀ ∧ K₀ ≤ triangleExitCount n t L ξ cs then (1 : ℝ) else 0) ≤
+      (1 / 2 : ℝ) ^ B :=
+  CollatzAnalytic.tao_lemma_7_9_many_triangles_white n t L m R₀ K₀ B htm hK hξ
+
+/-- **Tao (2022), Lemma 7.10 (Rare large triangles from `stopAt`):**
+    Bounds the probability of hitting a large-width triangle cell via stopped-time concentration. -/
+theorem tao_lemma_7_10_large_triangles :
+    ∃ K_c : ℕ, ∃ C₁ : ℝ, 1 ≤ K_c ∧ 0 < C₁ ∧
+      ∀ {n k_x l_x T C_max D_y L_cut m_rem : ℕ} {ξ : ZMod (3 ^ n)},
+        k_x ≤ n → 2 * m_rem + 15 ≤ k_x → ¬ 3 ∣ ξ.val → isBlack n k_x l_x ξ →
+        1 ≤ T → 2 ≤ C_max → 2 * T ≤ D_y → 8 ≤ D_y → 1 ≤ L_cut →
+        4 * (K_c * L_cut * (Nat.sqrt (pointVal2 n k_x l_x ξ + 1) + 1)) + 4 * T ≤
+          pointVal2 n k_x l_x ξ →
+        geomPairTupleExpect m_rem (fun rem =>
+            if HitLargeTriangle n k_x l_x T C_max D_y m_rem ξ rem then (1 : ℝ) else 0) ≤
+          C₁ * ((T * (C_max + 1) : ℕ) : ℝ) *
+              (1 / Real.sqrt (pointVal2 n k_x l_x ξ + 1 : ℝ) + (L_cut : ℝ) / (D_y : ℝ)) +
+            C₁ * (((pointVal2 n k_x l_x ξ + 1) * T : ℕ) : ℝ) *
+              Real.exp (-((L_cut : ℝ) ^ 2)) :=
+  CollatzAnalytic.tao_lemma_7_10_large_triangles
 
 /-! ## Non-Vacuity Witness (`> 2 ^ 27`) & Kernel Axiom Audit -/
 
@@ -574,14 +613,25 @@ end
 #print axioms tao_proposition_1_14
 #print axioms tao_proposition_1_17
 #print axioms tao_lemma_2_1_backward
+#print axioms tao_lemma_2_2_tail
+#print axioms tao_lemma_2_2_pointwise
 #print axioms tao_lemma_2_2_chernoff_dev
+#print axioms tao_theorem_3_1_syracuse
+#print axioms tao_theorem_3_1_collatz
 #print axioms tao_lemma_4_1_tail_bound
 #print axioms tao_lemma_6_2_injectivity
+#print axioms tao_lemma_6_2_injectivity_rat
+#print axioms tao_corollary_6_3_separation
 #print axioms tao_proposition_7_1
 #print axioms tao_lemma_7_2
 #print axioms tao_proposition_7_3
 #print axioms tao_lemma_7_4_wall
 #print axioms tao_lemma_7_4_moat
+#print axioms tao_lemma_7_6_hold
+#print axioms tao_lemma_7_7_stop
+#print axioms tao_proposition_7_8_mono
+#print axioms tao_lemma_7_9_many_triangles_white
+#print axioms tao_lemma_7_10_large_triangles
 
 end
 

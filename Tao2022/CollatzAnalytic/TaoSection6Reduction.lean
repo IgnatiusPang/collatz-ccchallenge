@@ -1,22 +1,22 @@
-import CollatzAnalytic.SyracuseAllLevelFourierDecay
+import CollatzAnalytic.TaoSection7Monotonicity
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# Tao (2022), Sections 1 & 6 (Proposition 1.14): Entropy Decrement & Fine-Scale Oscillation Decay
+# Tao (2022), Sections 1 & 6 (Lemma 6.2, Corollary 6.3, Proposition 1.14): Fine-Scale Mixing
 
-Formalizes Milestone `M3` (`tao2019` Prop. 1.13–1.14 / Sec. 3–4, 7) strictly inside `CollatzAnalytic`
-(zero imports from `CollatzSynthesis`):
+Formalizes Section 6 of Terence Tao (2022) (`tao2022` in `references.md`) strictly inside
+`CollatzAnalytic` (zero imports from `CollatzSynthesis`):
 
-1. **Discrete Shannon Entropy & Pigeonhole Scale Selection:**
-   `finEntropy`, nonnegativity, `finEntropy p ≤ Real.log (Fintype.card α)` via
-   `Real.concaveOn_negMulLog`, exact projection monotonicity / chain rule along `projMod3Pow N k`,
-   and pigeonhole scale selection with small conditional entropy increment.
-2. **ZMod Orthogonality, Parseval, Prefix-Good Rescaling & Fine-Scale `ℓ¹` Oscillation Decay:**
-   Character orthogonality & Parseval on `ZMod M`, pushforward distribution `syracIterDist`,
-   prefix-good `syracIterScaledNat` bound (`16384 / 16875 < 1` tilted Chernoff tail),
-   single-step Parseval prefix/suffix split canceling `3 ^ (j + 1)` via `syracIterScaledNat_injective`
-   and bounding primitive modes by `syracIterChar_superpoly_decay`, telescoping to
-   `syracIterDist_fine_scale_osc_decay`, plus the `5n + 1` drift-reversal link and `> 2 ^ 27`
+1. **Discrete Shannon Entropy & Conditional Scale Selection:**
+   `finEntropy`, nonnegativity, `finEntropy p ≤ Real.log (Fintype.card α)`, exact projection
+   monotonicity / chain rule along `projMod3Pow N k`, and pigeonhole scale selection.
+2. **ZMod Orthogonality, Parseval, Lemma 6.2 (`syracOffsetRat`), Corollary 6.3 & Proposition 1.14:**
+   Character orthogonality & Parseval (`parseval_zmodFT`) on `ZMod M`, pushforward distribution
+   `syracIterDist`, exact rational injectivity (`tao_lemma_6_2_injectivity_rat`), prefix-good
+   rescaling & tilted Chernoff tail, single-step Parseval prefix/suffix split canceling `3 ^ (j + 1)`
+   via `syracIterScaledNat_injective` and bounding primitive modes by `tao_proposition_1_17`,
+   giving Corollary 6.3 (`tao_corollary_6_3_separation`) and Proposition 1.14 (`tao_proposition_1_14`
+   / `syracIterDist_fine_scale_osc_decay`), plus the `5n + 1` drift-reversal link and `> 2 ^ 27`
    non-vacuity witness.
 -/
 
@@ -995,6 +995,77 @@ theorem syracIterScaledNat_eq_sum (B : ℕ) (l : List ℕ) :
       rw [Nat.sub_add_eq, pow_succ']
       ring
     rw [htail, add_comm]
+
+/-- Exact rational Syracuse affine offset `S_m(a) / 2^{A_m} = ∑_{r < m} 3^r / 2^{A_{r+1}}`
+    appearing in Tao (2022), Section 6 / Lemma 6.2. -/
+def syracOffsetRat (l : List ℕ) : ℚ :=
+  (syracIterScaledNat l.sum l : ℚ) / (2 : ℚ) ^ l.sum
+
+theorem syracOffsetRat_eq_sum (l : List ℕ) :
+    syracOffsetRat l = ∑ r ∈ Finset.range l.length, (3 : ℚ) ^ r / (2 : ℚ) ^ (l.take (r + 1)).sum := by
+  unfold syracOffsetRat
+  rw [syracIterScaledNat_eq_sum]
+  push_cast
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  have hle : (l.take (r + 1)).sum ≤ l.sum := by
+    have hs := congrArg List.sum (List.take_append_drop (r + 1) l)
+    rw [List.sum_append] at hs
+    omega
+  set d := l.sum - (l.take (r + 1)).sum
+  have hadd : l.sum = d + (l.take (r + 1)).sum := (Nat.sub_add_cancel hle).symm
+  rw [hadd]; push_cast; rw [pow_add]
+  have h2ne : (2 : ℚ) ^ (l.take (r + 1)).sum ≠ 0 := by positivity
+  have h2ne' : (2 : ℚ) ^ d ≠ 0 := by positivity
+  field_simp [h2ne, h2ne']
+
+/-- **Tao (2022), Lemma 6.2 (`inj`, rational formulation):**
+    Distinct positive valuation tuples of the same length produce distinct rational offsets
+    `∑_{r < m} 3^r / 2^{A_{r+1}}`. -/
+theorem tao_lemma_6_2_injectivity_rat {l₁ l₂ : List ℕ} (hlen : l₁.length = l₂.length)
+    (hpos₁ : ∀ a ∈ l₁, 1 ≤ a) (hpos₂ : ∀ a ∈ l₂, 1 ≤ a)
+    (heq : syracOffsetRat l₁ = syracOffsetRat l₂) : l₁ = l₂ := by
+  cases l₁ with
+  | nil =>
+    cases l₂ with
+    | nil => rfl
+    | cons _ _ => simp at hlen
+  | cons a₁ t₁ =>
+    cases l₂ with
+    | nil => simp at hlen
+    | cons a₂ t₂ =>
+      let l₁ := a₁ :: t₁
+      let l₂ := a₂ :: t₂
+      have hodd₁ : syracIterScaledNat l₁.sum l₁ % 2 = 1 :=
+        syracIterScaledNat_odd_of_ne_nil (by simp [l₁]) hpos₁
+      have hodd₂ : syracIterScaledNat l₂.sum l₂ % 2 = 1 :=
+        syracIterScaledNat_odd_of_ne_nil (by simp [l₂]) hpos₂
+      have hq : (syracIterScaledNat l₁.sum l₁ : ℚ) / (2 : ℚ) ^ l₁.sum =
+          (syracIterScaledNat l₂.sum l₂ : ℚ) / (2 : ℚ) ^ l₂.sum := heq
+      have h2₁ : (2 : ℚ) ^ l₁.sum ≠ 0 := by positivity
+      have h2₂ : (2 : ℚ) ^ l₂.sum ≠ 0 := by positivity
+      rw [div_eq_div_iff h2₁ h2₂] at hq
+      have hnat : syracIterScaledNat l₁.sum l₁ * 2 ^ l₂.sum =
+          syracIterScaledNat l₂.sum l₂ * 2 ^ l₁.sum := by exact_mod_cast hq
+      have hpow_le : ∀ {u₁ u₂ e₁ e₂ : ℕ}, u₁ % 2 = 1 → u₂ % 2 = 1 →
+          u₁ * 2 ^ e₂ = u₂ * 2 ^ e₁ → e₁ = e₂ := by
+        intro u₁ u₂ e₁ e₂ hu₁ hu₂ hm
+        have hcop₁ : Nat.Coprime u₁ (2 ^ e₁) :=
+          (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hu₁)).symm.pow_right e₁
+        have hcop₂ : Nat.Coprime u₂ (2 ^ e₂) :=
+          (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hu₂)).symm.pow_right e₂
+        have hd₁ : 2 ^ e₁ ∣ 2 ^ e₂ := hcop₁.symm.dvd_of_dvd_mul_left ⟨u₂, hm.trans (mul_comm u₂ (2 ^ e₁))⟩
+        have hd₂ : 2 ^ e₂ ∣ 2 ^ e₁ := hcop₂.symm.dvd_of_dvd_mul_left ⟨u₁, hm.symm.trans (mul_comm u₁ (2 ^ e₂))⟩
+        exact Nat.pow_right_injective (by decide : 1 < 2) (Nat.dvd_antisymm hd₁ hd₂)
+      have hsum_eq : l₁.sum = l₂.sum := hpow_le hodd₁ hodd₂ hnat
+      have hnat' : syracIterScaledNat l₁.sum l₁ * 2 ^ l₂.sum =
+          syracIterScaledNat l₂.sum l₂ * 2 ^ l₂.sum := by
+        calc syracIterScaledNat l₁.sum l₁ * 2 ^ l₂.sum
+            = syracIterScaledNat l₂.sum l₂ * 2 ^ l₁.sum := hnat
+          _ = syracIterScaledNat l₂.sum l₂ * 2 ^ l₂.sum := by rw [hsum_eq]
+      have hscaled_eq : syracIterScaledNat l₁.sum l₁ = syracIterScaledNat l₂.sum l₂ :=
+        Nat.mul_right_cancel (pow_pos (by decide : 0 < 2) l₂.sum) hnat'
+      exact syracIterScaledNat_injective hlen hsum_eq hpos₁ hpos₂ hscaled_eq
 
 /-- Prefix-good condition ensuring every prefix of `l` stays above drift slope `7 / 4` up to slack `D₀`. -/
 def PrefixGood (D₀ : ℕ) (l : List ℕ) : Prop :=
@@ -2831,7 +2902,7 @@ theorem syracIterDist_fine_scale_osc_decay :
           syracIterDist m k₀ (projMod3Pow k₁ k₀ hk01 w)| ≤
         C * (k₀ : ℝ) ^ (-(A : ℝ)) := by
   intro A
-  obtain ⟨C_dec, hC_pos, hdec⟩ := syracIterChar_superpoly_decay (40 * A + 200)
+  obtain ⟨C_dec, hC_pos, hdec⟩ := tao_proposition_1_17 (40 * A + 200)
   have hdec' : ∀ N m : ℕ, 1 ≤ N → N ≤ m → ∀ ξ : ZMod (3 ^ N), ¬ 3 ∣ ξ.val →
       ‖syracIterCharAt N m ξ‖ ≤ C_dec * (N : ℝ) ^ (-((40 * A + 200 : ℕ) : ℝ)) := by
     intro N m hN hm ξ hndvd
@@ -3061,10 +3132,37 @@ theorem syracIterDist_fine_scale_osc_decay :
       _ ≤ (2 * (60 : ℝ) ^ A) * (k₀ : ℝ) ^ (-(A : ℝ)) := h2_le
       _ ≤ C * (k₀ : ℝ) ^ (-(A : ℝ)) := mul_le_mul_of_nonneg_right hC hr
 
+/-- **Tao (2022), Corollary 6.3 (Fine-scale separation on `[0.9 n, n]`):**
+    Total-variation separation between `syracIterDist k n` and its rescaled projection to
+    `ZMod (3 ^ m)` decays faster than every polynomial power `O_A(m ^ (-A))` for `0.9 n ≤ m ≤ n ≤ k`. -/
+theorem tao_corollary_6_3_separation :
+    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ m n k : ℕ, 1 ≤ m → (hmn : m ≤ n) → 9 * n ≤ 10 * m → n ≤ k →
+      have := neZero_three_pow n
+      have := neZero_three_pow m
+      ∑ w : ZMod (3 ^ n),
+        |syracIterDist k n w - (1 / (3 : ℝ) ^ (n - m)) *
+          syracIterDist k m (projMod3Pow n m hmn w)| ≤
+        C * (m : ℝ) ^ (-(A : ℝ)) := by
+  intro A
+  obtain ⟨C, hC, hosc⟩ := syracIterDist_fine_scale_osc_decay A
+  exact ⟨C, hC, fun m n k hm hmn _ hnk => hosc m n k hm hmn hnk⟩
+
+/-- **Tao (2022), Proposition 1.14 (`tv-bound` — Fine-scale mixing of `n`-Syracuse offsets):**
+    Superpolynomial `ℓ¹` total-variation decay `O_A(k₀ ^ (-A))` across all scales `1 ≤ k₀ ≤ k₁ ≤ m`. -/
+theorem tao_proposition_1_14 :
+    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ k₀ k₁ m : ℕ, 1 ≤ k₀ → (hk01 : k₀ ≤ k₁) → k₁ ≤ m →
+      have := neZero_three_pow k₁
+      have := neZero_three_pow k₀
+      ∑ w : ZMod (3 ^ k₁),
+        |syracIterDist m k₁ w - (1 / (3 : ℝ) ^ (k₁ - k₀)) *
+          syracIterDist m k₀ (projMod3Pow k₁ k₀ hk01 w)| ≤
+        C * (k₀ : ℝ) ^ (-(A : ℝ)) :=
+  syracIterDist_fine_scale_osc_decay
+
 /-- **Foil 3 link (`3n+1` vs `5n+1` slope foil):**
     `SyracuseGeomConcentration.five_plus_one_drift_reversal_foil` separates `3^4 < 2^7` from
     `2^11 < 5^5`, whereas the `3n+1` fine-scale oscillation decay holds at every `A`. -/
-theorem tao_entropy_decrement_five_plus_one_foil :
+theorem tao_section6_five_plus_one_foil :
     3 ^ 4 < 2 ^ 7 ∧ 2 ^ 11 < 5 ^ 5 ∧
       (∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ k₀ k₁ m : ℕ, 1 ≤ k₀ → (hk01 : k₀ ≤ k₁) → k₁ ≤ m →
         have := neZero_three_pow k₁
@@ -3076,7 +3174,7 @@ theorem tao_entropy_decrement_five_plus_one_foil :
   ⟨five_plus_one_drift_reversal_foil.1, five_plus_one_drift_reversal_foil.2,
     syracIterDist_fine_scale_osc_decay⟩
 
-private theorem tao_entropy_decrement_nonvacuity_at (n : ℕ) (_hn : 1 ≤ n) :
+private theorem tao_section6_nonvacuity_at (n : ℕ) (_hn : 1 ≤ n) :
     have := neZero_three_pow n
     ∑ w : ZMod (3 ^ n), syracIterDist n n w = 1 ∧
       0 ≤ finEntropy (syracIterDist n n) ∧
@@ -3086,14 +3184,19 @@ private theorem tao_entropy_decrement_nonvacuity_at (n : ℕ) (_hn : 1 ≤ n) :
     finEntropy_nonneg _ (fun w => ⟨syracIterDist_nonneg n n w, syracIterDist_le_one n n w⟩),
     finEntropy_le_log_card _ (fun w => syracIterDist_nonneg n n w) (syracIterDist_sum_eq_one n n)⟩
 
-/-- Non-vacuity witness above `2 ^ 27` for `TaoEntropyDecrement`. -/
+/-- Non-vacuity witness above `2 ^ 27` for `TaoSection6Reduction`. -/
 example : ∃ n : ℕ, 2 ^ 27 < n ∧
     (have := neZero_three_pow n
      ∑ w : ZMod (3 ^ n), syracIterDist n n w = 1 ∧
        0 ≤ finEntropy (syracIterDist n n) ∧
        finEntropy (syracIterDist n n) ≤ Real.log (Fintype.card (ZMod (3 ^ n)))) :=
-  ⟨2 ^ 27 + 1, by omega, tao_entropy_decrement_nonvacuity_at (2 ^ 27 + 1) (by omega)⟩
+  ⟨2 ^ 27 + 1, by omega, tao_section6_nonvacuity_at (2 ^ 27 + 1) (by omega)⟩
 
 end
+
+#print axioms tao_lemma_6_2_injectivity_rat
+#print axioms tao_corollary_6_3_separation
+#print axioms tao_proposition_1_14
+#print axioms syracIterDist_fine_scale_osc_decay
 
 end CollatzAnalytic

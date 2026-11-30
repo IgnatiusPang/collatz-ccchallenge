@@ -2,7 +2,7 @@
 Copyright (c) 2026 Ignatius Pang.
 SPDX-License-Identifier: Apache-2.0
 -/
-import CollatzAnalytic.TaoEntropyDecrement
+import CollatzAnalytic.TaoSection6Reduction
 import CollatzSynthesis.TaoLogAveragingReduction
 
 namespace CollatzSynthesis

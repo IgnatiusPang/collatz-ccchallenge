@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these Lean 4 formalizations, please cite them using this metadata."
+title: "collatz-ccchallenge: Standalone Lean 4 Formalizations of Collatz Conjecture Literature"
+type: software
+authors:
+  - family-names: "Pang"
+    given-names: "Ignatius"
+    affiliation: "Australian Proteome Analysis Facility (APAF), Macquarie University"
+    orcid: "https://orcid.org/0000-0001-9703-5741"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-11-30"
+doi: "10.5281/zenodo.24682231"
+references:
+  - type: software
+    title: "collatz-lean4-verified: Machine-Checked Partial Results, Reusable (2, 3) Diophantine Theorems, and Formal Barrier Atlas"
+    authors:
+      - family-names: "Pang"
+        given-names: "Ignatius"
+    doi: "10.5281/zenodo.24649155"
+    license: Apache-2.0

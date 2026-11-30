@@ -1,0 +1,36 @@
+{
+  "title": "collatz-ccchallenge: Standalone Lean 4 Formalizations of Six Collatz Conjecture Literature Papers",
+  "upload_type": "software",
+  "description": "<p><strong>collatz-ccchallenge</strong> provides six self-contained, standalone Lean 4 (<code>v4.36.0</code>) formalizations organized one paper per folder (<code>Andaloro2000/</code>, <code>Korec1994/</code>, <code>Chamberland1996/</code>, <code>Crandall1978/</code>, <code>HicksMullenYucasZavislak2008/</code>, <code>Tao2022/</code>) for independent audit under the Collatz Conjecture Challenge (<code>ccchallenge</code>). Every folder builds with zero <code>sorryAx</code>, zero <code>Lean.ofReduceBool</code>, and zero custom axioms.</p><p><strong>AI-Assistance Disclosure:</strong> Developed with AI assistance (Claude Opus 4.6 and Gemini via Antigravity IDE) and machine-checked end-to-end by Lean <code>v4.36.0</code>. Licensed under Apache-2.0.</p>",
+  "creators": [
+    {
+      "name": "Pang, Ignatius",
+      "affiliation": "Australian Proteome Analysis Facility (APAF), Macquarie University, Sydney, Australia",
+      "orcid": "0000-0001-9703-5741"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "Collatz conjecture",
+    "Collatz Conjecture Challenge",
+    "number theory",
+    "dynamical systems",
+    "polynomial Collatz",
+    "Andaloro 2000",
+    "Korec 1994",
+    "Chamberland 1996",
+    "Crandall 1978",
+    "Hicks-Mullen-Yucas-Zavislak 2008",
+    "Tao 2022"
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24649155",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}

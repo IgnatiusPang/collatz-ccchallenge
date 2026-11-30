@@ -1,0 +1,12 @@
+Korec1994: Korec (1994) Optimal log4(3) Asymptotic Density Estimate — Standalone Lean 4 Formalization
+Copyright 2026 Ignatius Pang
+Australian Proteome Analysis Facility (APAF), Macquarie University
+ORCID: https://orcid.org/0000-0001-9703-5741
+
+This standalone formalization is derived from collatz-lean4-verified
+(DOI: 10.5281/zenodo.24649155).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+In accordance with Section 4(d) of the Apache License, Version 2.0, any
+redistribution of this work or derivative works must retain this NOTICE file
+with attribution.

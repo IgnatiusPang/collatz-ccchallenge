@@ -1,0 +1,17 @@
+name = "crandall1978"
+version = "0.1.0"
+defaultTargets = ["Crandall1978"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CollatzLean"
+
+[[lean_lib]]
+name = "CollatzAnalytic"
+
+[[lean_lib]]
+name = "Crandall1978"

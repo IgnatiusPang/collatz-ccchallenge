@@ -1,0 +1,8 @@
+**/.lake/
+.lake/
+.DS_Store
+*.olean
+*.ilean
+*.c
+*.o
+dist/

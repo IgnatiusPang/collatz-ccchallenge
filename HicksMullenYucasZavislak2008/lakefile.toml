@@ -1,0 +1,17 @@
+name = "hmyz2008"
+version = "0.1.0"
+defaultTargets = ["HicksMullenYucasZavislak2008"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CollatzLean"
+
+[[lean_lib]]
+name = "CollatzAnalytic"
+
+[[lean_lib]]
+name = "HicksMullenYucasZavislak2008"

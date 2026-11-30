@@ -1,0 +1,9 @@
+name = "andaloro2000"
+version = "0.1.0"
+defaultTargets = ["Andaloro2000"]
+
+[[lean_lib]]
+name = "CollatzLean"
+
+[[lean_lib]]
+name = "Andaloro2000"

@@ -1,0 +1,17 @@
+name = "chamberland1996"
+version = "0.1.0"
+defaultTargets = ["Chamberland1996"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CollatzLean"
+
+[[lean_lib]]
+name = "CollatzSynthesis"
+
+[[lean_lib]]
+name = "Chamberland1996"

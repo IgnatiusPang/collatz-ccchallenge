@@ -23,29 +23,33 @@ Formalization matching exact lemma and theorem numbering of Marc Chamberland,
 *Dynamics of Continuous, Discrete and Impulsive Systems* **2** (1996), 495–509
 (`references.md` key `chamberland1996-dcdis`, archived locally in `dist/papers/chamberland1996.pdf`):
 
+- **`chamberlandF_mapsTo_nonneg` (§1, p. 2):** `ℝ⁺ = [0, ∞)` is invariant under `chamberlandF`.
 - **`chamberland_lemma_2_1` (Lemma 2.1, pp. 5–7):** Negative Schwarzian derivative `Sf < 0` on
-  `[0, ∞)` (where `f' ≠ 0`) and sharpness `Sf (-1 / 10) > 0`.
+  `[0, ∞)` (where `f' ≠ 0`), critical non-degeneracy `f'(x) = 0 → f''(x) ≠ 0`, and sharpness
+  `Sf (-1 / 10) > 0`.
 - **`chamberland_lemma_2_2` (Lemma 2.2, p. 7):** Complete classification of nonnegative fixed points
-  `μ₀ = 0 < μ₁ < μ₂ < …` with `n - 1 ≤ μ_n ≤ n` and `μ_n = n - 1/2 + O(1/n)`, plus critical points
-  `c_n ∈ (μ_n, μ_{n+1})` (`n ≥ 1`) with `c_n = n - (2/(π² n))((-1)^n - 1/2) + O(1/n²)`.
+  `μ₀ = 0 < μ₁ < μ₂ < …` with `n - 1 < μ_n < n` and `μ_n = n - 1/2 + O(1/n)`, plus complete
+  classification of all nonnegative critical points `c_n ∈ (μ_n, μ_{n+1})` (`n ≥ 1`) with
+  `c_n = n - (2/(π² n))((-1)^n - 1/2) + O(1/n²)`.
 - **`chamberland_theorem_3_1` (Theorem 3.1, p. 8):** Invariance of `I₁ = [0, μ₁]`, attracting fixed
   point `0`, repelling fixed point `μ₁`, and `f^k(x) → 0` for all `x ∈ [0, μ₁)`.
-- **`chamberland_theorem_3_2` & `chamberland_theorem_3_2_measure_zero` (Theorem 3.2, p. 8):**
-  Invariance of `I₂ = [μ₁, μ₃]`, attracting `2`-cycles `A₁ = {1, 2}` and `A₂ ⊂ (7/6, 6/5) × (2, μ₃)`,
-  plus the Lebesgue-measure-zero partition parameterized explicitly on cited Singer (`Theorem 2.1`)
-  and Blokh–Lyubich (`Theorem 2.2`) hypotheses (zero custom axioms).
+- **`chamberland_theorem_3_2` & `chamberland_theorem_3_2_measure_zero` (Theorem 3.2, pp. 8–9):**
+  Invariance of `I₂ = [μ₁, μ₃]`, exact critical set `{c₁, c₂}`, attracting `2`-cycles `A₁ = {1, 2}`
+  and `A₂ ⊂ (7/6, 6/5) × (2, μ₃)` with unconditional `ω(c₁) = A₂` and `ω(c₂) = A₁`, plus the
+  Lebesgue-measure-zero basin partition parameterized on the general bimodal Singer/Blokh–Lyubich
+  statement `SingerBlokhLyubichOnI2` (`SingerBlokhLyubichBimodal`, zero custom axioms).
 - **`chamberland_theorem_3_3` (Theorem 3.3, p. 9):** Every periodic cycle of `shortcutStep` on `ℤ⁺`
   is an attracting periodic orbit of `chamberlandF`.
-- **`chamberland_theorem_4_2` (Theorem 4.2, p. 12):** Period-`3` orbit in `[μ₃, μ₅]` and
-  uncountability of the bounded residual unstable set `U_f^0` (proved directly via Cantor coding on
-  a disjoint compact horseshoe in `[3, 5]`).
+- **`chamberland_theorem_4_2` (Theorem 4.2, p. 12):** Period-`3` orbit `{z, f(z), f²(z)} ⊂ (μ₃, μ₅)`
+  and uncountability of the bounded unstable set `U_f^0` (proved directly via Cantor coding on a
+  disjoint compact horseshoe in `[3, 5]`).
 - **`chamberland_theorem_4_3` (Theorem 4.3, p. 13):** For every `ε > 0`,
-  `(1, ∞) ⊂ ⋃_{x ∈ (μ₃, μ₃ + ε)} Orb(x)`.
+  `(1, ∞) ⊂ ⋃_{x ∈ (μ₃, μ₃ + ε)} Orb(x)` (where `Orb(x) = {f^k(x) | k ≥ 1}`).
 - **`chamberland_theorem_4_4` (Theorem 4.4, p. 13):** Existence of a monotonically increasing
   divergent trajectory in `U_f^∞` (hence `U_f^∞` is infinite).
-- **`chamberland_theorem_6_1` (Theorem 6.1, p. 16):** Every continuous `g : (0, ∞) → (0, ∞)`
-  interpolating `shortcutStep` has a `3`-cycle, a homoclinic point, and a monotonically increasing
-  divergent trajectory.
+- **`chamberland_theorem_6_1` (Theorem 6.1, p. 16):** Every `g : [0, ∞) → [0, ∞)` continuous on
+  `[0, ∞)` interpolating `shortcutStep` on `ℤ⁺` has a minimal `3`-cycle, a bi-infinite homoclinic
+  orbit to `M = max {x ≤ 3 | g(x) = x}`, and a monotonically increasing divergent trajectory.
 -/
 
 namespace CollatzSynthesis.Chamberland1996
@@ -96,6 +100,15 @@ lemma continuous_chamberlandF' : Continuous chamberlandF' := by
   exact ((continuous_const.sub ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).div_const 2)).add
     (((continuous_const.mul ((continuous_const.mul continuous_id).add continuous_const)).div_const 4).mul
       (Real.continuous_sin.comp (continuous_const.mul continuous_id))))
+
+lemma chamberlandF_ge_half {x : ℝ} (hx : 0 ≤ x) : x / 2 ≤ chamberlandF x := by
+  rw [chamberlandF_eq]
+  have hx2p_nn : 0 ≤ (2 * x + 1) / 4 := by linarith
+  nlinarith [Real.cos_le_one (Real.pi * x), hx2p_nn]
+
+/-- Invariance of `ℝ⁺ = [0, ∞)` under `chamberlandF` (Chamberland 1996, §1, p. 2). -/
+theorem chamberlandF_mapsTo_nonneg : Set.MapsTo chamberlandF (Set.Ici (0 : ℝ)) (Set.Ici (0 : ℝ)) :=
+  fun x hx => le_trans (by linarith [Set.mem_Ici.mp hx]) (chamberlandF_ge_half hx)
 
 private lemma cos_add_nat_two_pi (x : ℝ) (k : ℕ) :
     Real.cos (x + (k : ℝ) * (2 * Real.pi)) = Real.cos x := by
@@ -240,9 +253,11 @@ private lemma schwarzian_num_neg_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
 
 /-- **Chamberland (1996) Lemma 2.1 (pp. 5–7):**
 `chamberlandF` has negative Schwarzian derivative `Sf < 0` everywhere on `[0, ∞)` where
-`f' x ≠ 0`, and the bound is sharp into the negative half-line (`0 < Sf (-1 / 10)`). -/
+`f' x ≠ 0`, satisfies `f'(x) = 0 → f''(x) ≠ 0` on `[0, ∞)`, and the domain bound is sharp
+into the negative half-line (`0 < Sf (-1 / 10)`). -/
 theorem chamberland_lemma_2_1 :
     (∀ x : ℝ, 0 ≤ x → deriv chamberlandF x ≠ 0 → schwarzianDeriv chamberlandF x < 0) ∧
+    (∀ x : ℝ, 0 ≤ x → deriv chamberlandF x = 0 → deriv (deriv chamberlandF) x ≠ 0) ∧
     0 < schwarzianDeriv chamberlandF (-1 / 10 : ℝ) := by
   have hneg : ∀ x : ℝ, 0 ≤ x → deriv chamberlandF x ≠ 0 → schwarzianDeriv chamberlandF x < 0 := by
     intro x hx hne
@@ -258,7 +273,14 @@ theorem chamberland_lemma_2_1 :
       field_simp [hne']
     rw [hdiv]
     exact div_neg_of_neg_of_pos hnum (by positivity)
-  refine ⟨hneg, ?_⟩
+  have hnondeg : ∀ x : ℝ, 0 ≤ x → deriv chamberlandF x = 0 → deriv (deriv chamberlandF) x ≠ 0 := by
+    intro x hx h0 h2
+    rw [deriv_chamberlandF] at h0
+    rw [deriv2_chamberlandF] at h2
+    have hnum := schwarzian_num_neg_of_nonneg hx
+    rw [h0, h2] at hnum
+    linarith
+  refine ⟨hneg, hnondeg, ?_⟩
   unfold schwarzianDeriv
   rw [deriv3_chamberlandF, deriv2_chamberlandF, deriv_chamberlandF]
   set x₀ : ℝ := -1 / 10
@@ -576,11 +598,6 @@ private lemma exists_unique_fixed_even (k : ℕ) (hk : 1 ≤ k) :
     linarith
   exact hstrict_mono.injOn hy_mb hμ_icc (by rw [hyg, hμ_zero])
 
-private lemma choose_fixed_even_congr {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : a = b) :
-    Classical.choose (exists_unique_fixed_even a ha) =
-      Classical.choose (exists_unique_fixed_even b hb) := by
-  subst hab; rfl
-
 /-- Chamberland's nonnegative fixed points `μ₀ = 0 < μ₁ < μ₂ < …`. -/
 noncomputable def chamberlandMu : ℕ → ℝ
   | 0 => 0
@@ -605,8 +622,11 @@ private lemma chamberlandMu_succ_even {k : ℕ} (hk : 1 ≤ k) :
   unfold chamberlandMu
   have hev : Even (m + 1) := ⟨k, by omega⟩
   simp only [hev, ↓reduceDIte]
-  have h1 : 1 ≤ (m + 1) / 2 := by omega
-  exact choose_fixed_even_congr h1 hk (by omega)
+  have hk_eq : (m + 1) / 2 = k := by omega
+  revert hk
+  rw [← hk_eq]
+  intro _
+  rfl
 
 lemma chamberlandMu_spec (n : ℕ) (hn : 1 ≤ n) :
     ((n : ℝ) - 1 < chamberlandMu n ∧ chamberlandMu n < n) ∧
@@ -1333,11 +1353,245 @@ private lemma exists_crit_point (n : ℕ) (hn : 1 ≤ n) :
         _ ≤ 242 / N ^ 2 := h2_le
     · exact crit_odd_ge12 (Nat.le_of_not_lt h12)
 
+private lemma chamberlandF'_pos_on_even_Icc (k : ℕ) {x : ℝ}
+    (hx : x ∈ Set.Icc ((2 * k : ℕ) : ℝ) ((2 * k + 1 : ℕ) : ℝ)) :
+    (1 / 2 : ℝ) ≤ chamberlandF' x := by
+  have hx0 : 0 ≤ x := le_trans (by positivity) hx.1
+  have hsin_nn : 0 ≤ Real.sin (Real.pi * x) := by
+    have heq : Real.sin (Real.pi * x) = Real.sin (Real.pi * (x - (2 * k : ℝ))) := by
+      rw [show Real.pi * x = Real.pi * (x - (2 * k : ℝ)) + (k : ℝ) * (2 * Real.pi) by ring,
+        sin_add_nat_two_pi]
+    rw [heq]
+    exact Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le (by push_cast at hx; linarith [hx.1]))
+      (by push_cast at hx; nlinarith [hx.2, Real.pi_pos])
+  have hterm_nn : 0 ≤ Real.pi * (2 * x + 1) / 4 * Real.sin (Real.pi * x) := by
+    have := Real.pi_pos; positivity
+  unfold chamberlandF'
+  linarith [Real.cos_le_one (Real.pi * x)]
+
+private lemma chamberlandF'_strictAnti_odd_half (k : ℕ) :
+    StrictAntiOn chamberlandF' (Set.Icc ((2 * k + 1 : ℕ) : ℝ) (((2 * k + 1 : ℕ) : ℝ) + 1 / 2)) := by
+  apply strictAntiOn_of_deriv_neg (convex_Icc _ _) continuous_chamberlandF'.continuousOn
+  intro x hx
+  rw [interior_Icc] at hx
+  rw [(hasDerivAt_chamberlandF' x).deriv]
+  set t : ℝ := x - ((2 * k + 1 : ℕ) : ℝ)
+  have ht0 : 0 < t := by dsimp [t]; linarith [hx.1]
+  have ht12 : t < 1 / 2 := by dsimp [t]; linarith [hx.2]
+  have hsin_neg : Real.sin (Real.pi * x) < 0 := by
+    have heq : Real.sin (Real.pi * x) = -Real.sin (Real.pi * t) := by
+      rw [show Real.pi * x = (Real.pi * t + Real.pi) + (k : ℝ) * (2 * Real.pi) by
+            dsimp [t]; push_cast; ring,
+        sin_add_nat_two_pi, Real.sin_add_pi]
+    rw [heq, neg_lt_zero]
+    exact Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos ht0) (by nlinarith [ht12, Real.pi_pos])
+  have hcos_neg : Real.cos (Real.pi * x) < 0 := by
+    have heq : Real.cos (Real.pi * x) = -Real.cos (Real.pi * t) := by
+      rw [show Real.pi * x = (Real.pi * t + Real.pi) + (k : ℝ) * (2 * Real.pi) by
+            dsimp [t]; push_cast; ring,
+        cos_add_nat_two_pi, Real.cos_add_pi]
+    rw [heq, neg_lt_zero]
+    exact Real.cos_pos_of_mem_Ioo ⟨by nlinarith [ht0, Real.pi_pos], by nlinarith [ht12, Real.pi_pos]⟩
+  have hx_pos : 0 < 2 * x + 1 := by
+    have : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ 2 * k + 1)
+    linarith [hx.1]
+  have h1 : Real.pi * Real.sin (Real.pi * x) < 0 := mul_neg_of_pos_of_neg Real.pi_pos hsin_neg
+  have h2 : Real.pi ^ 2 * (2 * x + 1) / 4 * Real.cos (Real.pi * x) < 0 :=
+    mul_neg_of_pos_of_neg (by positivity) hcos_neg
+  unfold chamberlandF''
+  linarith
+
+private lemma chamberlandF''_strictMono_half_even (k : ℕ) :
+    StrictMonoOn chamberlandF'' (Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ)) := by
+  apply strictMonoOn_of_deriv_pos (convex_Icc _ _)
+    (fun x _ => (hasDerivAt_chamberlandF'' x).continuousAt.continuousWithinAt)
+  intro x hx
+  rw [interior_Icc] at hx
+  rw [(hasDerivAt_chamberlandF'' x).deriv]
+  set s : ℝ := ((2 * k + 2 : ℕ) : ℝ) - x
+  have hs0 : 0 < s := by dsimp [s]; linarith [hx.2]
+  have hs12 : s < 1 / 2 := by dsimp [s]; push_cast at hx ⊢; linarith [hx.1]
+  have hcos_pos : 0 < Real.cos (Real.pi * x) := by
+    have heq : Real.cos (Real.pi * x) = Real.cos (Real.pi * s) := by
+      rw [show Real.pi * x = -(Real.pi * s) + ((k + 1 : ℕ) : ℝ) * (2 * Real.pi) by
+            dsimp [s]; push_cast; ring,
+        cos_add_nat_two_pi, Real.cos_neg]
+    rw [heq]
+    exact Real.cos_pos_of_mem_Ioo ⟨by nlinarith [hs0, Real.pi_pos], by nlinarith [hs12, Real.pi_pos]⟩
+  have hsin_neg : Real.sin (Real.pi * x) < 0 := by
+    have heq : Real.sin (Real.pi * x) = -Real.sin (Real.pi * s) := by
+      rw [show Real.pi * x = -(Real.pi * s) + ((k + 1 : ℕ) : ℝ) * (2 * Real.pi) by
+            dsimp [s]; push_cast; ring,
+        sin_add_nat_two_pi, Real.sin_neg]
+    rw [heq, neg_lt_zero]
+    exact Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hs0) (by nlinarith [hs12, Real.pi_pos])
+  have hx_pos : 0 < 2 * x + 1 := by
+    have : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ 2 * k + 1)
+    linarith [hx.1]
+  have h1 : 0 < 3 * Real.pi ^ 2 / 2 * Real.cos (Real.pi * x) := by positivity
+  have h2 : 0 < -(Real.pi ^ 3 * (2 * x + 1) / 4 * Real.sin (Real.pi * x)) := by
+    rw [neg_pos]
+    exact mul_neg_of_pos_of_neg (by positivity) hsin_neg
+  unfold chamberlandF'''
+  linarith
+
+private lemma chamberlandF'_odd_half_neg (k : ℕ) :
+    chamberlandF' (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) < 0 := by
+  unfold chamberlandF'
+  rw [show Real.pi * (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) =
+      (Real.pi / 2 + Real.pi) + (k : ℝ) * (2 * Real.pi) by push_cast; ring,
+    cos_add_nat_two_pi, sin_add_nat_two_pi, Real.cos_add_pi, Real.sin_add_pi,
+    Real.cos_pi_div_two, Real.sin_pi_div_two]
+  have hpi3 : 3 < Real.pi := Real.pi_gt_three
+  have hge3 : (3 : ℝ) ≤ 2 * (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) + 1 := by push_cast; linarith
+  nlinarith only [hpi3, hge3]
+
+private lemma chamberlandF'_unique_root_half_even (k : ℕ) {u v : ℝ}
+    (hu : u ∈ Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ))
+    (hv : v ∈ Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ))
+    (hu0 : chamberlandF' u = 0) (hv0 : chamberlandF' v = 0) : u = v := by
+  by_contra hne
+  wlog huv : u < v generalizing u v with h
+  · exact h hv hu hv0 hu0 (Ne.symm hne) (lt_of_le_of_ne (not_lt.mp huv) (Ne.symm hne))
+  have hmid_neg := chamberlandF'_odd_half_neg k
+  have hmid_lt_u : ((2 * k + 1 : ℕ) : ℝ) + 1 / 2 < u :=
+    lt_of_le_of_ne hu.1 (fun h1 => by rw [← h1] at hu0; linarith)
+  obtain ⟨ξ₁, hξ1_mem, hξ1_slope⟩ := exists_deriv_eq_slope chamberlandF' hmid_lt_u
+    continuous_chamberlandF'.continuousOn
+    (fun z _ => (hasDerivAt_chamberlandF' z).differentiableAt.differentiableWithinAt)
+  rw [(hasDerivAt_chamberlandF' ξ₁).deriv, hu0, zero_sub] at hξ1_slope
+  have hξ1_pos : 0 < chamberlandF'' ξ₁ := by
+    rw [hξ1_slope]
+    exact div_pos (by linarith) (sub_pos.mpr hmid_lt_u)
+  obtain ⟨ξ₂, hξ2_mem, hξ2_zero⟩ := exists_deriv_eq_zero huv
+    continuous_chamberlandF'.continuousOn (by rw [hu0, hv0])
+  rw [(hasDerivAt_chamberlandF' ξ₂).deriv] at hξ2_zero
+  have hξ1_icc : ξ₁ ∈ Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+    ⟨hξ1_mem.1.le, (hξ1_mem.2.trans huv).le.trans hv.2⟩
+  have hξ2_icc : ξ₂ ∈ Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+    ⟨hu.1.trans hξ2_mem.1.le, hξ2_mem.2.le.trans hv.2⟩
+  have hlt := (chamberlandF''_strictMono_half_even k) hξ1_icc hξ2_icc (lt_trans hξ1_mem.2 hξ2_mem.1)
+  linarith
+
+/-- Chamberland's nonnegative critical points `c₁ < c₂ < c₃ < …` (`n ≥ 1`). -/
+noncomputable def chamberlandCrit (n : ℕ) : ℝ :=
+  if hn : 1 ≤ n then Classical.choose (exists_crit_point n hn) else 0
+
+lemma chamberlandCrit_spec (n : ℕ) (hn : 1 ≤ n) :
+    chamberlandMu n < chamberlandCrit n ∧ chamberlandCrit n < chamberlandMu (n + 1) ∧
+    deriv chamberlandF (chamberlandCrit n) = 0 ∧
+    |chamberlandCrit n - ((n : ℝ) - 2 / (Real.pi ^ 2 * n) * ((-1 : ℝ) ^ n - 1 / 2))| ≤
+      242 / (n : ℝ) ^ 2 := by
+  simpa [chamberlandCrit, hn] using Classical.choose_spec (exists_crit_point n hn)
+
+lemma chamberlandCrit_half_mem (n : ℕ) (hn : 1 ≤ n) :
+    (n % 2 = 1 → chamberlandCrit n ∈ Set.Ioo (n : ℝ) ((n : ℝ) + 1 / 2)) ∧
+    (n % 2 = 0 → chamberlandCrit n ∈ Set.Ioo ((n : ℝ) - 1 / 2) (n : ℝ)) := by
+  have hspec := chamberlandCrit_spec n hn
+  have hfp : chamberlandF' (chamberlandCrit n) = 0 := by
+    rw [← deriv_chamberlandF]; exact hspec.2.2.1
+  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
+  · have hk : 1 ≤ k := by omega
+    refine ⟨fun h => by omega, fun _ => ?_⟩
+    have hmu_lo := ((chamberlandMu_half_mem (2 * k) (by omega)).2 (by omega)).1
+    have hmu_hi := (chamberlandMu_spec (2 * k + 1) (by omega)).1.2
+    have hlt_n : chamberlandCrit (2 * k) < ((2 * k : ℕ) : ℝ) := by
+      by_contra hge
+      push Not at hge
+      have hpos := chamberlandF'_pos_on_even_Icc k ⟨hge, hspec.2.1.le.trans hmu_hi.le⟩
+      linarith
+    exact ⟨lt_trans (by push_cast at hmu_lo ⊢; linarith) hspec.1, hlt_n⟩
+  · refine ⟨fun _ => ?_, fun h => by omega⟩
+    have hmu_lo := (chamberlandMu_spec (2 * k + 1) (by omega)).1.1
+    have hmu_hi := (chamberlandMu_spec (2 * k + 2) (by omega)).1.2
+    have hgt_n : ((2 * k + 1 : ℕ) : ℝ) < chamberlandCrit (2 * k + 1) := by
+      by_contra hle
+      push Not at hle
+      have hlo : ((2 * k : ℕ) : ℝ) ≤ chamberlandCrit (2 * k + 1) := by
+        have h := hmu_lo; push_cast at h ⊢; linarith [h, hspec.1]
+      have hpos := chamberlandF'_pos_on_even_Icc k ⟨hlo, hle⟩
+      linarith
+    have hlt_mid : chamberlandCrit (2 * k + 1) < ((2 * k + 1 : ℕ) : ℝ) + 1 / 2 := by
+      by_contra hge
+      push Not at hge
+      have h2_mem_lo : ((2 * k + 1 : ℕ) : ℝ) + 1 / 2 < chamberlandCrit (2 * k + 2) := by
+        have := ((chamberlandMu_half_mem (2 * k + 2) (by omega)).2 (by omega)).1
+        have hlt := (chamberlandCrit_spec (2 * k + 2) (by omega)).1
+        push_cast at this ⊢; linarith
+      have h2_lt_n : chamberlandCrit (2 * k + 2) < ((2 * k + 2 : ℕ) : ℝ) := by
+        by_contra hge2
+        push Not at hge2
+        have hmu3 := (chamberlandMu_spec (2 * k + 3) (by omega)).1.2
+        have h2lt : chamberlandCrit (2 * k + 2) < chamberlandMu (2 * k + 3) :=
+          (chamberlandCrit_spec (2 * k + 2) (by omega)).2.1
+        have hlo2 : ((2 * (k + 1) : ℕ) : ℝ) ≤ chamberlandCrit (2 * k + 2) := by
+          push_cast at hge2 ⊢; linarith
+        have hhi2 : chamberlandCrit (2 * k + 2) ≤ ((2 * (k + 1) + 1 : ℕ) : ℝ) := by
+          have hmu3' : chamberlandMu (2 * k + 3) < ((2 * (k + 1) + 1 : ℕ) : ℝ) := by
+            push_cast at hmu3 ⊢; linarith
+          linarith
+        have hpos := chamberlandF'_pos_on_even_Icc (k + 1) ⟨hlo2, hhi2⟩
+        have hfp2 : chamberlandF' (chamberlandCrit (2 * k + 2)) = 0 := by
+          rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec (2 * k + 2) (by omega)).2.2.1
+        linarith
+      have h2_fp : chamberlandF' (chamberlandCrit (2 * k + 2)) = 0 := by
+        rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec (2 * k + 2) (by omega)).2.2.1
+      have hc1_icc : chamberlandCrit (2 * k + 1) ∈
+          Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+        ⟨hge, hspec.2.1.le.trans hmu_hi.le⟩
+      have hc2_icc : chamberlandCrit (2 * k + 2) ∈
+          Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+        ⟨h2_mem_lo.le, h2_lt_n.le⟩
+      have heq := chamberlandF'_unique_root_half_even k hc1_icc hc2_icc hfp h2_fp
+      have hlt_c := lt_trans hspec.2.1 (chamberlandCrit_spec (2 * k + 2) (by omega)).1
+      linarith
+    exact ⟨hgt_n, hlt_mid⟩
+
+lemma chamberlandCrit_strictMono : StrictMono (fun n : ℕ => chamberlandCrit (n + 1)) := by
+  intro a b hab
+  have ha_lt := (chamberlandCrit_spec (a + 1) (by omega)).2.1
+  have hb_gt := (chamberlandCrit_spec (b + 1) (by omega)).1
+  have hmono := chamberlandMu_strictMono.monotone (by omega : a + 2 ≤ b + 1)
+  linarith
+
+lemma chamberlandCrit_exhaustive {x : ℝ} (hx : 0 ≤ x) (hcrit : deriv chamberlandF x = 0) :
+    ∃ n : ℕ, x = chamberlandCrit (n + 1) := by
+  have hfp : chamberlandF' x = 0 := by rw [← deriv_chamberlandF]; exact hcrit
+  set m : ℕ := Nat.floor x
+  have hm_le : (m : ℝ) ≤ x := Nat.floor_le hx
+  have hx_lt : x < (m : ℝ) + 1 := Nat.lt_floor_add_one x
+  rcases Nat.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
+  · have hm_eq : (m : ℝ) = ((2 * k : ℕ) : ℝ) := by rw [hk]; push_cast; ring
+    have hlo : ((2 * k : ℕ) : ℝ) ≤ x := by rw [hm_eq] at hm_le; exact hm_le
+    have hhi : x ≤ ((2 * k + 1 : ℕ) : ℝ) := by
+      rw [hm_eq] at hx_lt; push_cast at hx_lt ⊢; linarith
+    have hpos := chamberlandF'_pos_on_even_Icc k ⟨hlo, hhi⟩
+    linarith
+  · have hm_eq : (m : ℝ) = ((2 * k + 1 : ℕ) : ℝ) := by rw [hk]
+    rw [hm_eq] at hm_le hx_lt
+    by_cases hx_mid : x ≤ ((2 * k + 1 : ℕ) : ℝ) + 1 / 2
+    · have hc_mem := (chamberlandCrit_half_mem (2 * k + 1) (by omega)).1 (by omega)
+      have hc_fp : chamberlandF' (chamberlandCrit (2 * k + 1)) = 0 := by
+        rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec (2 * k + 1) (by omega)).2.2.1
+      have hinj := (chamberlandF'_strictAnti_odd_half k).injOn
+        ⟨hm_le, hx_mid⟩ ⟨hc_mem.1.le, hc_mem.2.le⟩ (by rw [hfp, hc_fp])
+      exact ⟨2 * k, hinj⟩
+    · have hc_mem := (chamberlandCrit_half_mem (2 * k + 2) (by omega)).2 (by omega)
+      have hc_fp : chamberlandF' (chamberlandCrit (2 * k + 2)) = 0 := by
+        rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec (2 * k + 2) (by omega)).2.2.1
+      have hx_icc : x ∈ Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+        ⟨le_of_not_ge hx_mid, by push_cast at hx_lt ⊢; linarith⟩
+      have hc_icc : chamberlandCrit (2 * k + 2) ∈
+          Set.Icc (((2 * k + 1 : ℕ) : ℝ) + 1 / 2) ((2 * k + 2 : ℕ) : ℝ) :=
+        ⟨by push_cast at hc_mem ⊢; linarith [hc_mem.1], by push_cast at hc_mem ⊢; linarith [hc_mem.2]⟩
+      exact ⟨2 * k + 1, chamberlandF'_unique_root_half_even k hx_icc hc_icc hfp hc_fp⟩
+
 /-- **Chamberland (1996) Lemma 2.2 (p. 7):**
 1. The fixed points of `chamberlandF` on `[0, ∞)` are `0 = μ₀ < μ₁ < μ₂ < …`, with
-   `n - 1 ≤ μ_n ≤ n` and `|μ_n - (n - 1/2)| ≤ 1 / (π n)` (`= O(1 / n)`).
-2. `chamberlandF` has critical points `c_n ∈ (μ_n, μ_{n+1})` for all `n ≥ 1`, strictly increasing,
-   with `c_n = n - (2 / (π² n)) ((-1)^n - 1/2) + O(1 / n²)`. -/
+   `n - 1 < μ_n < n` and `|μ_n - (n - 1/2)| ≤ 1 / (π n)` (`= O(1 / n)`).
+2. The critical points of `chamberlandF` on `[0, ∞)` are `c₁ < c₂ < c₃ < …`, with
+   `c_n ∈ (μ_n, μ_{n+1})` for all `n ≥ 1` and
+   `c_n = n - (2 / (π² n)) ((-1)^n - 1/2) + O(1 / n²)`. -/
 theorem chamberland_lemma_2_2 :
     (chamberlandMu 0 = 0 ∧ StrictMono chamberlandMu ∧
       {x : ℝ | 0 ≤ x ∧ chamberlandF x = x} = Set.range chamberlandMu ∧
@@ -1346,17 +1600,13 @@ theorem chamberland_lemma_2_2 :
     (∃ c : ℕ → ℝ, (∀ n : ℕ, 1 ≤ n →
         chamberlandMu n < c n ∧ c n < chamberlandMu (n + 1) ∧ deriv chamberlandF (c n) = 0) ∧
       StrictMono (fun n => c (n + 1)) ∧
+      {x : ℝ | 0 ≤ x ∧ deriv chamberlandF x = 0} = Set.range (fun n : ℕ => c (n + 1)) ∧
       ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
         |c n - ((n : ℝ) - 2 / (Real.pi ^ 2 * n) * ((-1 : ℝ) ^ n - 1 / 2))| ≤ C / (n : ℝ) ^ 2) := by
-  let c : ℕ → ℝ := fun n => if hn : 1 ≤ n then Classical.choose (exists_crit_point n hn) else 0
-  have hc_spec : ∀ n : ℕ, 1 ≤ n →
-      chamberlandMu n < c n ∧ c n < chamberlandMu (n + 1) ∧ deriv chamberlandF (c n) = 0 ∧
-      |c n - ((n : ℝ) - 2 / (Real.pi ^ 2 * n) * ((-1 : ℝ) ^ n - 1 / 2))| ≤ 242 / (n : ℝ) ^ 2 := by
-    intro n hn
-    simpa [c, hn] using Classical.choose_spec (exists_crit_point n hn)
   refine ⟨⟨rfl, chamberlandMu_strictMono, ?_, fun n hn => (chamberlandMu_spec n hn).1, chamberlandMu_asym⟩,
-    c, fun n hn => ⟨(hc_spec n hn).1, (hc_spec n hn).2.1, (hc_spec n hn).2.2.1⟩, ?_,
-    242, by norm_num, fun n hn => (hc_spec n hn).2.2.2⟩
+    chamberlandCrit, fun n hn => ⟨(chamberlandCrit_spec n hn).1, (chamberlandCrit_spec n hn).2.1,
+      (chamberlandCrit_spec n hn).2.2.1⟩, chamberlandCrit_strictMono, ?_,
+    242, by norm_num, fun n hn => (chamberlandCrit_spec n hn).2.2.2⟩
   · ext x
     simp only [Set.mem_ofPred_eq, Set.mem_range]
     constructor
@@ -1368,11 +1618,17 @@ theorem chamberland_lemma_2_2 :
         have hs := chamberlandMu_spec (n + 1) (by omega)
         have hn1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ n + 1)
         exact ⟨by linarith [hs.1.1], hs.2⟩
-  · intro a b hab
-    have ha_lt := (hc_spec (a + 1) (by omega)).2.1
-    have hb_gt := (hc_spec (b + 1) (by omega)).1
-    have hmono := chamberlandMu_strictMono.monotone (by omega : a + 2 ≤ b + 1)
-    linarith
+  · ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_range]
+    constructor
+    · rintro ⟨hx0, hcrit⟩; exact (chamberlandCrit_exhaustive hx0 hcrit).imp fun _ h => h.symm
+    · rintro ⟨n, rfl⟩
+      have hs := chamberlandCrit_spec (n + 1) (by omega)
+      have hmu_nn : 0 ≤ chamberlandMu (n + 1) := by
+        have := (chamberlandMu_spec (n + 1) (by omega)).1.1
+        have hn1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ n + 1)
+        linarith
+      exact ⟨le_trans hmu_nn hs.1.le, hs.2.2.1⟩
 
 /-! ## 4. Theorems 3.1, 3.2, 3.3: Dynamics on `I₁`, `I₂`, and Integer Cycles -/
 
@@ -1684,17 +1940,49 @@ private lemma chamberlandF_iter_deriv (k : ℕ) (x : ℝ) :
     rw [hfun]
     exact hcomp
 
-/-- Predicate representing that Singer (`Theorem 2.1`) and Blokh–Lyubich (`Theorem 2.2`)
-apply on `I₂ = [μ₁, μ₃]` to give the Lebesgue-measure-zero partition `I₂ = Ω(A₁) ∪ Ω(A₂) ∪ Γ`. -/
-def SingerBlokhLyubichOnI2 : Prop :=
-  ∃ (Ω₁ Ω₂ Γ : Set ℝ),
-    Set.Icc (chamberlandMu 1) (chamberlandMu 3) = Ω₁ ∪ Ω₂ ∪ Γ ∧
-    (∀ x ∈ Ω₁, Tendsto (fun k => chamberlandF^[2 * k] x) atTop (nhds 1) ∨
-               Tendsto (fun k => chamberlandF^[2 * k] x) atTop (nhds 2)) ∧
-    (∃ a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5), chamberlandF^[2] a₂ = a₂ ∧
-      ∀ x ∈ Ω₂, Tendsto (fun k => chamberlandF^[2 * k] x) atTop (nhds a₂) ∨
-                 Tendsto (fun k => chamberlandF^[2 * k] x) atTop (nhds (chamberlandF a₂))) ∧
-    MeasureTheory.volume Γ = 0
+/-- Basin of attraction of a `2`-cycle `{p, g p}` inside `[a, b]`: all `x ∈ [a, b]` whose even/odd
+iterates converge to `{p, g p}`. -/
+def chamberlandTwoCycleBasin (g : ℝ → ℝ) (a b p : ℝ) : Set ℝ :=
+  {x ∈ Set.Icc a b |
+    (Tendsto (fun k : ℕ => g^[2 * k] x) atTop (nhds p) ∧
+      Tendsto (fun k : ℕ => g^[2 * k + 1] x) atTop (nhds (g p))) ∨
+    (Tendsto (fun k : ℕ => g^[2 * k] x) atTop (nhds (g p)) ∧
+      Tendsto (fun k : ℕ => g^[2 * k + 1] x) atTop (nhds p))}
+
+/-- General bimodal negative-Schwarzian interval theorem (Singer 1978, Theorem 2.1; Blokh–Lyubich
+1989, Theorem 2.2): for any `C³` bimodal map `g : [a, b] → [a, b]` with negative Schwarzian
+derivative, non-degenerate critical points `c₁ < c₂`, repelling fixed endpoints `a, b`, and two
+attracting `2`-cycles `{p₁, g p₁}`, `{p₂, g p₂}` attracting `c₂` and `c₁` respectively, their
+basins cover `[a, b]` up to a Lebesgue-null set and exhaust all non-repelling periodic orbits in
+`[a, b]`. -/
+def SingerBlokhLyubichBimodal : Prop :=
+  ∀ (g : ℝ → ℝ) (a b c₁ c₂ p₁ p₂ : ℝ),
+    a < b →
+    Continuous g →
+    Differentiable ℝ g →
+    Differentiable ℝ (deriv g) →
+    Differentiable ℝ (deriv (deriv g)) →
+    Set.MapsTo g (Set.Icc a b) (Set.Icc a b) →
+    (∀ x ∈ Set.Icc a b, deriv g x ≠ 0 → schwarzianDeriv g x < 0) →
+    (∀ x ∈ Set.Icc a b, deriv g x = 0 → deriv (deriv g) x ≠ 0) →
+    (g a = a ∧ 1 < deriv g a ∧ g b = b ∧ 1 < deriv g b) →
+    (c₁ ∈ Set.Ioo a b ∧ c₂ ∈ Set.Ioo a b ∧ c₁ < c₂ ∧
+      {x ∈ Set.Icc a b | deriv g x = 0} = {c₁, c₂}) →
+    (p₁ ∈ Set.Ioo a b ∧ g p₁ ∈ Set.Ioo a b ∧ g^[2] p₁ = p₁ ∧ g p₁ ≠ p₁ ∧
+      |deriv (fun t => g^[2] t) p₁| < 1) →
+    (p₂ ∈ Set.Ioo a b ∧ g p₂ ∈ Set.Ioo a b ∧ g^[2] p₂ = p₂ ∧ g p₂ ≠ p₂ ∧
+      |deriv (fun t => g^[2] t) p₂| < 1) →
+    ({p₁, g p₁} : Set ℝ) ≠ {p₂, g p₂} →
+    c₂ ∈ chamberlandTwoCycleBasin g a b p₁ →
+    c₁ ∈ chamberlandTwoCycleBasin g a b p₂ →
+    MeasureTheory.volume
+      (Set.Icc a b \ (chamberlandTwoCycleBasin g a b p₁ ∪ chamberlandTwoCycleBasin g a b p₂)) = 0 ∧
+    ∀ q ∈ Set.Icc a b, (∃ m : ℕ, 1 ≤ m ∧ g^[m] q = q ∧ |deriv (fun t => g^[m] t) q| ≤ 1) →
+      q = p₁ ∨ q = g p₁ ∨ q = p₂ ∨ q = g p₂
+
+/-- Name-preserved specialization alias for Chamberland (1996) Theorem 3.2's cited
+Singer + Blokh–Lyubich dynamical systems hypothesis on `I₂ = [μ₁, μ₃]` (zero custom axioms). -/
+abbrev SingerBlokhLyubichOnI2 : Prop := SingerBlokhLyubichBimodal
 
 private lemma second_two_cycle_pt :
     ∃ a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5), chamberlandF^[2] a₂ = a₂ := by
@@ -1757,7 +2045,7 @@ private lemma second_two_cycle_pt :
   exact ⟨a₂, ⟨lt_of_le_of_ne ha₂_icc.1 (fun h => by rw [← h] at ha₂_fix2; linarith),
     lt_of_le_of_ne ha₂_icc.2 (fun h => by rw [h] at ha₂_fix2; linarith)⟩, ha₂_fix2⟩
 
-private lemma second_two_cycle_image {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5)) :
+private lemma second_two_cycle_image {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Icc (7 / 6 : ℝ) (6 / 5)) :
     2 < chamberlandF a₂ ∧ chamberlandF a₂ < 2.20 := by
   have hsq3_lo : 1.732 < √3 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
   have hsq3_hi : √3 < 1.7321 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
@@ -1797,7 +2085,7 @@ private lemma second_two_cycle_image {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Ioo (7 /
       mul_le_mul h2 h1 (by linarith only [hcos_t_lo, hsq5_lo]) (by norm_num)
     linarith only [ha₂.2, h3]
 
-private lemma second_two_cycle_fp_a2 {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5)) :
+private lemma second_two_cycle_fp_a2 {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Icc (7 / 6 : ℝ) (6 / 5)) :
     |chamberlandF' a₂| ≤ 1 / 5 := by
   have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
   have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
@@ -1905,9 +2193,9 @@ private lemma exists_second_attracting_two_cycle :
       chamberlandF^[2] a₂ = a₂ ∧ chamberlandF a₂ ≠ a₂ ∧
       |deriv (fun t => chamberlandF^[2] t) a₂| < 1 := by
   obtain ⟨a₂, ha₂_ioo, ha₂_fix2⟩ := second_two_cycle_pt
-  obtain ⟨hfa₂_lo, hfa₂_hi⟩ := second_two_cycle_image ha₂_ioo
+  obtain ⟨hfa₂_lo, hfa₂_hi⟩ := second_two_cycle_image ⟨ha₂_ioo.1.le, ha₂_ioo.2.le⟩
   have hfa₂_mu3 : chamberlandF a₂ < chamberlandMu 3 := by linarith only [hfa₂_hi, mu3_bounds.1]
-  have hfp_a2 : |chamberlandF' a₂| ≤ 1 / 5 := second_two_cycle_fp_a2 ha₂_ioo
+  have hfp_a2 : |chamberlandF' a₂| ≤ 1 / 5 := second_two_cycle_fp_a2 ⟨ha₂_ioo.1.le, ha₂_ioo.2.le⟩
   have hfp_fa2 : |chamberlandF' (chamberlandF a₂)| < 4 := second_two_cycle_fp_fa2 hfa₂_lo hfa₂_hi
   have hderiv_lt1 : |deriv (fun z => chamberlandF^[2] z) a₂| < 1 := by
     rw [(chamberlandF_iter_deriv 2 a₂).deriv, Finset.prod_range_succ, Finset.prod_range_one]
@@ -1921,19 +2209,592 @@ private lemma exists_second_attracting_two_cycle :
     linarith only [hmul]
   exact ⟨a₂, ha₂_ioo, ⟨hfa₂_lo, hfa₂_mu3⟩, ha₂_fix2, by linarith only [ha₂_ioo.2, hfa₂_lo], hderiv_lt1⟩
 
-/-- **Chamberland (1996) Theorem 3.2 (p. 8):**
-Unconditional invariance of `I₂ = [μ₁, μ₃]` and existence of the two distinct attracting
-`2`-cycles `A₁ = {1, 2}` (`|(f^2)'(1)| = 3/4 < 1`) and `A₂ = {a₂, f(a₂)}` with
-`a₂ ∈ (7/6, 6/5)`, `f(a₂) ∈ (2, μ₃)`, and `|(f^2)'(a₂)| < 1`. -/
+private lemma crit1_mem_Ioo :
+    chamberlandCrit 1 ∈ Set.Ioo (7 / 6 : ℝ) (1183 / 1000) := by
+  have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
+  have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have hsq3_lo : 1.732 < √3 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have hfp76 : 0 < chamberlandF' (7 / 6 : ℝ) := by
+    unfold chamberlandF'
+    rw [show Real.pi * (7 / 6 : ℝ) = Real.pi / 6 + Real.pi by ring,
+      Real.cos_add_pi, Real.sin_add_pi, Real.cos_pi_div_six, Real.sin_pi_div_six]
+    nlinarith [hsq3_lo, hpi_lt]
+  have hfp1183 : chamberlandF' (1183 / 1000 : ℝ) < 0 := by
+    set t : ℝ := Real.pi * (183 / 1000 : ℝ)
+    have ht_lo : 0.5748 < t := by dsimp [t]; nlinarith [hpi_gt]
+    have ht_hi : t < 0.5750 := by dsimp [t]; nlinarith [hpi_lt]
+    have ht_pos : 0 < t := by linarith
+    have hcos_eq : Real.cos (Real.pi * (1183 / 1000 : ℝ)) = -Real.cos t := by
+      rw [show Real.pi * (1183 / 1000 : ℝ) = t + Real.pi by dsimp [t]; ring, Real.cos_add_pi]
+    have hsin_eq : Real.sin (Real.pi * (1183 / 1000 : ℝ)) = -Real.sin t := by
+      rw [show Real.pi * (1183 / 1000 : ℝ) = t + Real.pi by dsimp [t]; ring, Real.sin_add_pi]
+    have hsin_lo : 0.542 < Real.sin t := by
+      have h1 := Real.sin_gt_sub_cube ht_pos
+      have htsq : t ^ 2 < 0.331 := by nlinarith
+      have htcub : t ^ 3 < 0.191 := by nlinarith
+      linarith
+    have hcos_hi : Real.cos t < 0.840 := by
+      have h1 := Real.sin_gt_sub_cube (by linarith : 0 < t / 2)
+      have ht2sq : (t / 2) ^ 2 < 0.083 := by nlinarith
+      have ht2cub : (t / 2) ^ 3 < 0.024 := by nlinarith
+      have hsin2 : 0.283 < Real.sin (t / 2) := by linarith
+      have hsq : 0.283 ^ 2 < Real.sin (t / 2) ^ 2 := by nlinarith
+      have hcos_id : Real.cos t = 1 - 2 * Real.sin (t / 2) ^ 2 := by
+        have := Real.cos_two_mul (t / 2)
+        rw [show 2 * (t / 2) = t by ring] at this
+        linarith [Real.sin_sq_add_cos_sq (t / 2)]
+      linarith
+    unfold chamberlandF'
+    rw [hcos_eq, hsin_eq]
+    nlinarith [hpi_gt, hsin_lo, hcos_hi]
+  obtain ⟨r, hr_icc, hr_zero⟩ := intermediate_value_Icc' (by norm_num : (7 / 6 : ℝ) ≤ 1183 / 1000)
+    continuous_chamberlandF'.continuousOn
+    (⟨hfp1183.le, hfp76.le⟩ :
+      (0 : ℝ) ∈ Set.Icc (chamberlandF' (1183 / 1000)) (chamberlandF' (7 / 6)))
+  have hc1_mem := (chamberlandCrit_half_mem 1 le_rfl).1 rfl
+  have hc1_fp : chamberlandF' (chamberlandCrit 1) = 0 := by
+    rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec 1 le_rfl).2.2.1
+  have hr_eq : r = chamberlandCrit 1 := (chamberlandF'_strictAnti_odd_half 0).injOn
+    ⟨by norm_num; linarith [hr_icc.1], by norm_num; linarith [hr_icc.2]⟩
+    ⟨by norm_num at hc1_mem ⊢; linarith [hc1_mem.1], by norm_num at hc1_mem ⊢; linarith [hc1_mem.2]⟩
+    (by rw [hr_zero, hc1_fp])
+  rw [← hr_eq]
+  exact ⟨lt_of_le_of_ne hr_icc.1 (fun h => by rw [← h] at hr_zero; linarith),
+    lt_of_le_of_ne hr_icc.2 (fun h => by rw [h] at hr_zero; linarith)⟩
+
+private lemma crit1_in_A2_basin {a₂ : ℝ} (ha₂ : a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5))
+    (ha₂_fix : chamberlandF^[2] a₂ = a₂) :
+    chamberlandCrit 1 ∈
+      chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) a₂ := by
+  have hc1_ioo := crit1_mem_Ioo
+  have hc1_765 : chamberlandCrit 1 ∈ Set.Icc (7 / 6 : ℝ) (6 / 5) :=
+    ⟨hc1_ioo.1.le, hc1_ioo.2.le.trans (by norm_num)⟩
+  have hmaps2 : Set.MapsTo (fun t => chamberlandF^[2] t)
+      (Set.Icc (7 / 6 : ℝ) (6 / 5)) (Set.Icc (7 / 6 : ℝ) (6 / 5)) := by
+    intro x hx
+    have hsq3_lo : 1.732 < √3 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have hsq3_hi : √3 < 1.7321 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have hsq5_lo : 2.236 < √5 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have hf76_eq : chamberlandF (7 / 6 : ℝ) = 17 / 12 + 5 * √3 / 12 := by
+      rw [chamberlandF_eq, show Real.pi * (7 / 6 : ℝ) = Real.pi / 6 + Real.pi by ring,
+        Real.cos_add_pi, Real.cos_pi_div_six]; ring
+    have hf76_lo : 2.138 < chamberlandF (7 / 6 : ℝ) := by rw [hf76_eq]; linarith
+    have hf76_hi : chamberlandF (7 / 6 : ℝ) < 2.1384 := by rw [hf76_eq]; linarith
+    have hf65_lo : 2.1376 < chamberlandF (6 / 5 : ℝ) := by
+      rw [chamberlandF_eq, show Real.pi * (6 / 5 : ℝ) = Real.pi / 5 + Real.pi by ring,
+        Real.cos_add_pi, Real.cos_pi_div_five]
+      linarith
+    have hfp76_ub : chamberlandF' (7 / 6 : ℝ) < 1 / 8 := by
+      have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
+      unfold chamberlandF'
+      rw [show Real.pi * (7 / 6 : ℝ) = Real.pi / 6 + Real.pi by ring,
+        Real.cos_add_pi, Real.sin_add_pi, Real.cos_pi_div_six, Real.sin_pi_div_six]
+      nlinarith [hsq3_hi, hpi_gt]
+    have hc1_fp : chamberlandF' (chamberlandCrit 1) = 0 := by
+      rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec 1 le_rfl).2.2.1
+    have hanti_1_32 : StrictAntiOn chamberlandF' (Set.Icc (1 : ℝ) (3 / 2)) := by
+      convert chamberlandF'_strictAnti_odd_half 0 using 2 <;> norm_num
+    have hc1_132 : chamberlandCrit 1 ∈ Set.Icc (1 : ℝ) (3 / 2) := by
+      norm_num; exact ⟨by linarith [hc1_ioo.1], by linarith [hc1_ioo.2]⟩
+    have h76_132 : (7 / 6 : ℝ) ∈ Set.Icc (1 : ℝ) (3 / 2) := by norm_num
+    have hmono_left : MonotoneOn chamberlandF (Set.Icc (7 / 6 : ℝ) (chamberlandCrit 1)) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc _ _) continuous_chamberlandF.continuousOn
+        (fun z _ => (hasDerivAt_chamberlandF z).differentiableAt.differentiableWithinAt)
+      intro z hz
+      rw [interior_Icc] at hz
+      rw [deriv_chamberlandF, ← hc1_fp]
+      exact hanti_1_32.antitoneOn ⟨by linarith [hz.1], by linarith [hz.2, hc1_ioo.2]⟩ hc1_132 hz.2.le
+    have hanti_right : AntitoneOn chamberlandF (Set.Icc (chamberlandCrit 1) (6 / 5 : ℝ)) := by
+      apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) continuous_chamberlandF.continuousOn
+        (fun z _ => (hasDerivAt_chamberlandF z).differentiableAt.differentiableWithinAt)
+      intro z hz
+      rw [interior_Icc] at hz
+      rw [deriv_chamberlandF, ← hc1_fp]
+      exact hanti_1_32.antitoneOn hc1_132 ⟨by linarith [hz.1, hc1_ioo.1], by linarith [hz.2]⟩ hz.1.le
+    have hfc1_ub : chamberlandF (chamberlandCrit 1) ≤ 2.1405 := by
+      obtain ⟨ξ, hξ_mem, hξ_slope⟩ := exists_deriv_eq_slope chamberlandF hc1_ioo.1
+        continuous_chamberlandF.continuousOn
+        (fun z _ => (hasDerivAt_chamberlandF z).differentiableAt.differentiableWithinAt)
+      rw [deriv_chamberlandF] at hξ_slope
+      have hfp_xi : chamberlandF' ξ < 1 / 8 := by
+        have hlt := hanti_1_32 h76_132
+          ⟨by linarith [hξ_mem.1], by linarith [hξ_mem.2, hc1_ioo.2]⟩ hξ_mem.1
+        linarith
+      have hdiff : chamberlandF (chamberlandCrit 1) - chamberlandF (7 / 6) =
+          chamberlandF' ξ * (chamberlandCrit 1 - 7 / 6) := by
+        rw [hξ_slope, div_mul_cancel₀ _ (sub_ne_zero.mpr hc1_ioo.1.ne')]
+      have hsub_le : chamberlandCrit 1 - 7 / 6 ≤ 1183 / 1000 - 7 / 6 := by linarith [hc1_ioo.2]
+      have hpos_xi : 0 ≤ chamberlandF' ξ := by
+        rw [← hc1_fp]
+        exact hanti_1_32.antitoneOn ⟨by linarith [hξ_mem.1], by linarith [hξ_mem.2, hc1_ioo.2]⟩
+          hc1_132 hξ_mem.2.le
+      nlinarith
+    have hfx_bounds : 2.137 ≤ chamberlandF x ∧ chamberlandF x ≤ 2.1405 := by
+      by_cases hxc : x ≤ chamberlandCrit 1
+      · exact ⟨by linarith [hf76_lo, hmono_left ⟨by norm_num, hc1_ioo.1.le⟩ ⟨hx.1, hxc⟩ hx.1],
+          (hmono_left ⟨hx.1, hxc⟩ ⟨hc1_ioo.1.le, le_rfl⟩ hxc).trans hfc1_ub⟩
+      · have hcx : chamberlandCrit 1 ≤ x := (not_le.mp hxc).le
+        exact ⟨by linarith [hf65_lo, hanti_right ⟨hcx, hx.2⟩ ⟨hc1_765.2, by norm_num⟩ hx.2],
+          (hanti_right ⟨le_rfl, hc1_765.2⟩ ⟨hcx, hx.2⟩ hcx).trans hfc1_ub⟩
+    set y := chamberlandF x
+    set u : ℝ := Real.pi * (y - 2)
+    have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
+    have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+    have hu_lo : 0.430 < u := by dsimp [u]; nlinarith [hfx_bounds.1]
+    have hu_hi : u < 0.442 := by dsimp [u]; nlinarith [hfx_bounds.2]
+    have hcos_eq : Real.cos (Real.pi * y) = Real.cos u := by
+      rw [show Real.pi * y = u + (1 : ℕ) * (2 * Real.pi) by dsimp [u]; ring, cos_add_nat_two_pi]
+    have hcos_lo : 0.9023 < Real.cos u := by
+      have := Real.one_sub_sq_div_two_le_cos (x := u); nlinarith
+    have hcos_hi : Real.cos u < 0.910 := by
+      have hu2_sq : (u / 2) ^ 2 < 0.05 := by nlinarith
+      have hu2_cube : (u / 2) ^ 3 < 0.012 := by nlinarith
+      have hsin2 : u / 2 - (u / 2) ^ 3 / 6 < Real.sin (u / 2) := Real.sin_gt_sub_cube (by linarith)
+      have hsin_lb : (0.213 : ℝ) < Real.sin (u / 2) := by linarith
+      have hsq : (0.213 : ℝ) ^ 2 < Real.sin (u / 2) ^ 2 := by nlinarith
+      have hcos_id : Real.cos u = 1 - 2 * Real.sin (u / 2) ^ 2 := by
+        have := Real.cos_two_mul (u / 2)
+        rw [show 2 * (u / 2) = u by ring] at this
+        linarith [Real.sin_sq_add_cos_sq (u / 2)]
+      linarith
+    simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
+    change 7 / 6 ≤ chamberlandF y ∧ chamberlandF y ≤ 6 / 5
+    rw [chamberlandF_eq, hcos_eq]
+    constructor <;> nlinarith [hfx_bounds.1, hfx_bounds.2]
+  have hcontract : ∀ x ∈ Set.Icc (7 / 6 : ℝ) (6 / 5),
+      |chamberlandF^[2] x - a₂| ≤ (4 / 5 : ℝ) * |x - a₂| := by
+    intro x hx
+    rcases eq_or_ne x a₂ with rfl | hne
+    · rw [ha₂_fix, sub_self, abs_zero, mul_zero]
+    · have hderiv_bd : ∀ z ∈ Set.Icc (7 / 6 : ℝ) (6 / 5),
+          |deriv (fun t => chamberlandF^[2] t) z| ≤ 4 / 5 := by
+        intro z hz
+        rw [(chamberlandF_iter_deriv 2 z).deriv, Finset.prod_range_succ, Finset.prod_range_one]
+        simp only [Function.iterate_zero, Function.iterate_one, id_eq, abs_mul]
+        have hz1 := second_two_cycle_fp_a2 hz
+        have hfz := second_two_cycle_image hz
+        have hz2 := second_two_cycle_fp_fa2 hfz.1 hfz.2
+        calc
+          |chamberlandF' z| * |chamberlandF' (chamberlandF z)|
+              ≤ (1 / 5 : ℝ) * |chamberlandF' (chamberlandF z)| :=
+                  mul_le_mul_of_nonneg_right hz1 (abs_nonneg _)
+          _ ≤ (1 / 5 : ℝ) * 4 := mul_le_mul_of_nonneg_left hz2.le (by norm_num)
+          _ = 4 / 5 := by norm_num
+      have hmvt : ∀ u v : ℝ, u ∈ Set.Icc (7 / 6 : ℝ) (6 / 5) →
+          v ∈ Set.Icc (7 / 6 : ℝ) (6 / 5) → u < v →
+          |chamberlandF^[2] u - chamberlandF^[2] v| ≤ (4 / 5 : ℝ) * |u - v| := by
+        intro u v hu hv huv
+        obtain ⟨ξ, hξ_mem, hξ_slope⟩ := exists_deriv_eq_slope (fun t => chamberlandF^[2] t) huv
+          ((continuous_chamberlandF.comp continuous_chamberlandF).continuousOn)
+          (fun t _ => (chamberlandF_iter_deriv 2 t).differentiableAt.differentiableWithinAt)
+        have hξ_icc : ξ ∈ Set.Icc (7 / 6 : ℝ) (6 / 5) :=
+          ⟨hu.1.trans hξ_mem.1.le, hξ_mem.2.le.trans hv.2⟩
+        have hbd := hderiv_bd ξ hξ_icc
+        rw [hξ_slope, abs_div] at hbd
+        have hvu_pos : 0 < |v - u| := abs_pos.mpr (sub_ne_zero.mpr huv.ne')
+        rw [div_le_iff₀ hvu_pos] at hbd
+        rw [abs_sub_comm u v, abs_sub_comm (chamberlandF^[2] u) (chamberlandF^[2] v)]
+        exact hbd
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · nth_rw 1 [← ha₂_fix]
+        exact hmvt x a₂ hx ⟨ha₂.1.le, ha₂.2.le⟩ hlt
+      · nth_rw 1 [← ha₂_fix]
+        simpa [abs_sub_comm] using hmvt a₂ x ⟨ha₂.1.le, ha₂.2.le⟩ hx hgt
+  have horb_bd : ∀ k : ℕ, chamberlandF^[2 * k] (chamberlandCrit 1) ∈ Set.Icc (7 / 6 : ℝ) (6 / 5) ∧
+      |chamberlandF^[2 * k] (chamberlandCrit 1) - a₂| ≤ (4 / 5 : ℝ) ^ k * |chamberlandCrit 1 - a₂| := by
+    intro k
+    induction k with
+    | zero => simpa using hc1_765
+    | succ k ih =>
+      rw [show 2 * (k + 1) = 2 + 2 * k by omega, Function.iterate_add_apply]
+      refine ⟨hmaps2 ih.1, ?_⟩
+      have hstep := hcontract (chamberlandF^[2 * k] (chamberlandCrit 1)) ih.1
+      calc
+        |chamberlandF^[2] (chamberlandF^[2 * k] (chamberlandCrit 1)) - a₂|
+            ≤ (4 / 5 : ℝ) * |chamberlandF^[2 * k] (chamberlandCrit 1) - a₂| := hstep
+        _ ≤ (4 / 5 : ℝ) * ((4 / 5 : ℝ) ^ k * |chamberlandCrit 1 - a₂|) :=
+              mul_le_mul_of_nonneg_left ih.2 (by norm_num)
+        _ = (4 / 5 : ℝ) ^ (k + 1) * |chamberlandCrit 1 - a₂| := by rw [pow_succ']; ring
+  have htend_even : Tendsto (fun k : ℕ => chamberlandF^[2 * k] (chamberlandCrit 1)) atTop (nhds a₂) := by
+    rw [Metric.tendsto_atTop]
+    have hpow0 : Tendsto (fun k : ℕ => (4 / 5 : ℝ) ^ k * |chamberlandCrit 1 - a₂|) atTop (nhds 0) := by
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num : (4 / 5 : ℝ) < 1)).mul_const
+        |chamberlandCrit 1 - a₂|
+    intro ε hε
+    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hpow0) ε hε
+    refine ⟨N, fun k hk => ?_⟩
+    have hkN := hN k hk
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hkN
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (horb_bd k).2 hkN
+  have htend_odd : Tendsto (fun k : ℕ => chamberlandF^[2 * k + 1] (chamberlandCrit 1))
+      atTop (nhds (chamberlandF a₂)) := by
+    have heq : (fun k : ℕ => chamberlandF^[2 * k + 1] (chamberlandCrit 1)) =
+        (fun k : ℕ => chamberlandF (chamberlandF^[2 * k] (chamberlandCrit 1))) := by
+      ext k; rw [Function.iterate_succ_apply']
+    rw [heq]
+    exact (continuous_chamberlandF.continuousAt (x := a₂)).tendsto.comp htend_even
+  have hc1_I2 : chamberlandCrit 1 ∈ Set.Icc (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨(chamberlandCrit_spec 1 le_rfl).1.le,
+     (chamberlandCrit_spec 1 le_rfl).2.1.le.trans (chamberlandMu_strictMono.monotone (by decide : 2 ≤ 3))⟩
+  exact ⟨hc1_I2, Or.inl ⟨htend_even, htend_odd⟩⟩
+
+private lemma crit2_mem_Ioo :
+    chamberlandCrit 2 ∈ Set.Ioo (39 / 20 : ℝ) (49 / 25) := by
+  have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
+  have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have hfp3920 : chamberlandF' (39 / 20 : ℝ) < 0 := by
+    set s : ℝ := Real.pi / 20
+    have hs_pos : 0 < s := by dsimp [s]; positivity
+    have hs_lo : 0.157 < s := by dsimp [s]; linarith
+    have hs_hi : s < 0.1571 := by dsimp [s]; linarith
+    have hcos_eq : Real.cos (Real.pi * (39 / 20 : ℝ)) = Real.cos s := by
+      rw [show Real.pi * (39 / 20 : ℝ) = -s + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+        cos_add_nat_two_pi, Real.cos_neg]
+    have hsin_eq : Real.sin (Real.pi * (39 / 20 : ℝ)) = -Real.sin s := by
+      rw [show Real.pi * (39 / 20 : ℝ) = -s + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+        sin_add_nat_two_pi, Real.sin_neg]
+    have hcos_lb : 0.987 < Real.cos s := by
+      have := Real.one_sub_sq_div_two_le_cos (x := s); nlinarith
+    have hsin_lb : 0.156 < Real.sin s := by
+      have := Real.sin_gt_sub_cube hs_pos
+      have hssq : s ^ 2 < 0.025 := by nlinarith
+      have hscub : s ^ 3 < 0.004 := by nlinarith
+      linarith
+    unfold chamberlandF'
+    rw [hcos_eq, hsin_eq]
+    nlinarith [hpi_gt]
+  have hfp4925 : 0 < chamberlandF' (49 / 25 : ℝ) := by
+    set s : ℝ := Real.pi / 25
+    have hs_pos : 0 < s := by dsimp [s]; positivity
+    have hs_hi : s ≤ 0.1257 := by dsimp [s]; linarith
+    have hcos_eq : Real.cos (Real.pi * (49 / 25 : ℝ)) = Real.cos s := by
+      rw [show Real.pi * (49 / 25 : ℝ) = -s + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+        cos_add_nat_two_pi, Real.cos_neg]
+    have hsin_eq : Real.sin (Real.pi * (49 / 25 : ℝ)) = -Real.sin s := by
+      rw [show Real.pi * (49 / 25 : ℝ) = -s + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+        sin_add_nat_two_pi, Real.sin_neg]
+    have hsin_ub : Real.sin s ≤ 0.1257 := (Real.sin_le hs_pos.le).trans hs_hi
+    unfold chamberlandF'
+    rw [hcos_eq, hsin_eq]
+    nlinarith [Real.cos_le_one s, hpi_lt]
+  obtain ⟨r, hr_icc, hr_zero⟩ := intermediate_value_Icc (by norm_num : (39 / 20 : ℝ) ≤ 49 / 25)
+    continuous_chamberlandF'.continuousOn
+    (⟨hfp3920.le, hfp4925.le⟩ :
+      (0 : ℝ) ∈ Set.Icc (chamberlandF' (39 / 20)) (chamberlandF' (49 / 25)))
+  have hc2_mem := (chamberlandCrit_half_mem 2 (by decide)).2 rfl
+  have hc2_fp : chamberlandF' (chamberlandCrit 2) = 0 := by
+    rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec 2 (by decide)).2.2.1
+  have hr_eq : r = chamberlandCrit 2 := chamberlandF'_unique_root_half_even 0
+    ⟨by norm_num; linarith [hr_icc.1], by norm_num; linarith [hr_icc.2]⟩
+    ⟨by norm_num at hc2_mem ⊢; linarith [hc2_mem.1], by norm_num at hc2_mem ⊢; linarith [hc2_mem.2]⟩
+    hr_zero hc2_fp
+  rw [← hr_eq]
+  exact ⟨lt_of_le_of_ne hr_icc.1 (fun h => by rw [← h] at hr_zero; linarith),
+    lt_of_le_of_ne hr_icc.2 (fun h => by rw [h] at hr_zero; linarith)⟩
+
+private lemma crit2_in_A1_basin :
+    chamberlandCrit 2 ∈
+      chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) 1 := by
+  have hc2_ioo := crit2_mem_Ioo
+  have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have hc2_fp : chamberlandF' (chamberlandCrit 2) = 0 := by
+    rw [← deriv_chamberlandF]; exact (chamberlandCrit_spec 2 (by decide)).2.2.1
+  have hfp_nonneg_c2_2 : ∀ y ∈ Set.Icc (49 / 25 : ℝ) 2, 0 ≤ chamberlandF' y := by
+    intro y hy
+    by_contra hneg
+    push Not at hneg
+    have hfp2 : chamberlandF' (2 : ℝ) = 1 / 2 := by
+      unfold chamberlandF'
+      rw [show Real.pi * 2 = (1 : ℕ) * (2 * Real.pi) by ring, cos_nat_two_pi, sin_nat_two_pi]; norm_num
+    obtain ⟨r, hr_icc, hr_zero⟩ := intermediate_value_Icc hy.2 continuous_chamberlandF'.continuousOn
+      (⟨hneg.le, by linarith⟩ : (0 : ℝ) ∈ Set.Icc (chamberlandF' y) (chamberlandF' 2))
+    have hc2_mem := (chamberlandCrit_half_mem 2 (by decide)).2 rfl
+    have heq := chamberlandF'_unique_root_half_even 0
+      ⟨by norm_num; linarith [hy.1, hr_icc.1], by norm_num; linarith [hr_icc.2]⟩
+      ⟨by norm_num at hc2_mem ⊢; linarith [hc2_mem.1], by norm_num at hc2_mem ⊢; linarith [hc2_mem.2]⟩
+      hr_zero hc2_fp
+    linarith [hc2_ioo.2, hy.1, hr_icc.1]
+  have hfc2_mem : chamberlandF (chamberlandCrit 2) ∈ Set.Icc (39 / 40 : ℝ) 1 := by
+    have hlo : (39 / 40 : ℝ) ≤ chamberlandF (chamberlandCrit 2) := by
+      have h1 := chamberlandF_ge_half (by linarith [hc2_ioo.1] : 0 ≤ chamberlandCrit 2)
+      linarith [hc2_ioo.1]
+    have hhi : chamberlandF (chamberlandCrit 2) ≤ 1 := by
+      have hf2 : chamberlandF 2 = 1 := by simpa [shortcutStep] using chamberlandF_nat 2
+      have hc2_mem := (chamberlandCrit_half_mem 2 (by decide)).2 rfl
+      have hmono_c2_2 : MonotoneOn chamberlandF (Set.Icc (chamberlandCrit 2) 2) := by
+        apply monotoneOn_of_deriv_nonneg (convex_Icc _ _) continuous_chamberlandF.continuousOn
+          (fun z _ => (hasDerivAt_chamberlandF z).differentiableAt.differentiableWithinAt)
+        intro z hz
+        rw [interior_Icc] at hz
+        rw [deriv_chamberlandF]
+        by_cases hz49 : 49 / 25 ≤ z
+        · exact hfp_nonneg_c2_2 z ⟨hz49, hz.2.le⟩
+        · by_contra hneg
+          push Not at hneg
+          have hfp2 : chamberlandF' (2 : ℝ) = 1 / 2 := by
+            unfold chamberlandF'
+            rw [show Real.pi * 2 = (1 : ℕ) * (2 * Real.pi) by ring, cos_nat_two_pi, sin_nat_two_pi]
+            norm_num
+          obtain ⟨r, hr_icc, hr_zero⟩ := intermediate_value_Icc hz.2.le continuous_chamberlandF'.continuousOn
+            (⟨hneg.le, by linarith⟩ : (0 : ℝ) ∈ Set.Icc (chamberlandF' z) (chamberlandF' 2))
+          have heq := chamberlandF'_unique_root_half_even 0
+            ⟨by norm_num at hc2_mem ⊢; linarith [hc2_mem.1, hz.1, hr_icc.1], hr_icc.2⟩
+            ⟨by norm_num at hc2_mem ⊢; linarith [hc2_mem.1], by norm_num at hc2_mem ⊢; linarith [hc2_mem.2]⟩
+            hr_zero hc2_fp
+          have hz_eq : z = chamberlandCrit 2 := by linarith [hz.1, hr_icc.1]
+          rw [hz_eq, hc2_fp] at hneg
+          exact lt_irrefl (0 : ℝ) hneg
+      exact (hmono_c2_2 ⟨le_rfl, hc2_ioo.2.le.trans (by norm_num)⟩
+        ⟨hc2_ioo.2.le.trans (by norm_num), le_rfl⟩ (hc2_ioo.2.le.trans (by norm_num))).trans hf2.le
+    exact ⟨hlo, hhi⟩
+  have hmaps2 : Set.MapsTo (fun t => chamberlandF^[2] t)
+      (Set.Icc (39 / 40 : ℝ) 1) (Set.Icc (39 / 40 : ℝ) 1) ∧
+      ∀ t ∈ Set.Icc (39 / 40 : ℝ) 1, |chamberlandF^[2] t - 1| ≤ (9 / 10 : ℝ) * |t - 1| := by
+    have hstep_ft : ∀ t ∈ Set.Icc (39 / 40 : ℝ) 1,
+        chamberlandF t ∈ Set.Icc (49 / 25 : ℝ) 2 ∧ 0 ≤ chamberlandF' t ∧ chamberlandF' t ≤ 1.7 := by
+      intro t ht
+      set s : ℝ := 1 - t
+      have hs_nn : 0 ≤ s := by dsimp [s]; linarith [ht.2]
+      have hs_ub : s ≤ 1 / 40 := by dsimp [s]; linarith [ht.1]
+      have hcos_eq : Real.cos (Real.pi * t) = -Real.cos (Real.pi * s) := by
+        rw [show Real.pi * t = -(Real.pi * s) + Real.pi by dsimp [s]; ring, Real.cos_add_pi, Real.cos_neg]
+      have hsin_eq : Real.sin (Real.pi * t) = Real.sin (Real.pi * s) := by
+        rw [show Real.pi * t = -(Real.pi * s) + Real.pi by dsimp [s]; ring, Real.sin_add_pi, Real.sin_neg, neg_neg]
+      have hpis_nn : 0 ≤ Real.pi * s := mul_nonneg Real.pi_pos.le hs_nn
+      have hpis_ub : Real.pi * s ≤ 0.07855 := by nlinarith [hpi_lt, hs_ub]
+      have hcos_lb : 0.9969 < Real.cos (Real.pi * s) := by
+        have := Real.one_sub_sq_div_two_le_cos (x := Real.pi * s)
+        nlinarith [hpis_nn]
+      have hsin_nn : 0 ≤ Real.sin (Real.pi * s) :=
+        Real.sin_nonneg_of_nonneg_of_le_pi hpis_nn (by linarith [hpis_ub, Real.pi_gt_three])
+      have hsin_ub : Real.sin (Real.pi * s) ≤ 0.079 :=
+        (Real.sin_le hpis_nn).trans (by linarith [hpis_ub])
+      have hft_lo : 49 / 25 ≤ chamberlandF t := by
+        rw [chamberlandF_eq, hcos_eq, mul_neg, sub_neg_eq_add]
+        have hmul := mul_le_mul (by linarith [ht.1] : (2 * (39 / 40 : ℝ) + 1) / 4 ≤ (2 * t + 1) / 4)
+          hcos_lb.le (by norm_num) (by linarith [ht.1])
+        linarith [ht.1, hmul]
+      have hft_hi : chamberlandF t ≤ 2 := by
+        rw [chamberlandF_eq, hcos_eq]
+        have hcos_le1 : Real.cos (Real.pi * s) ≤ 1 := Real.cos_le_one _
+        nlinarith [ht.2, hcos_le1]
+      have hfp_lo : 0 ≤ chamberlandF' t := by
+        unfold chamberlandF'
+        rw [hcos_eq, hsin_eq]
+        have : 0 ≤ Real.pi * (2 * t + 1) / 4 * Real.sin (Real.pi * s) := by
+          have := Real.pi_pos; have := ht.1; positivity
+        nlinarith [Real.cos_le_one (Real.pi * s)]
+      have hfp_hi : chamberlandF' t ≤ 1.7 := by
+        unfold chamberlandF'
+        rw [hcos_eq, hsin_eq]
+        have hfac : Real.pi * (2 * t + 1) / 4 ≤ 3.1416 * 3 / 4 := by nlinarith [ht.2, hpi_lt]
+        have hmul := mul_le_mul hfac hsin_ub hsin_nn (by norm_num)
+        nlinarith [Real.cos_le_one (Real.pi * s)]
+      exact ⟨⟨hft_lo, hft_hi⟩, hfp_lo, hfp_hi⟩
+    have hstep_fy : ∀ y ∈ Set.Icc (49 / 25 : ℝ) 2, 0 ≤ chamberlandF' y ∧ chamberlandF' y ≤ 0.51 := by
+      intro y hy
+      refine ⟨hfp_nonneg_c2_2 y hy, ?_⟩
+      set s : ℝ := 2 - y
+      have hs_nn : 0 ≤ s := by dsimp [s]; linarith [hy.2]
+      have hs_ub : s ≤ 1 / 25 := by dsimp [s]; linarith [hy.1]
+      have hcos_eq : Real.cos (Real.pi * y) = Real.cos (Real.pi * s) := by
+        rw [show Real.pi * y = -(Real.pi * s) + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+          cos_add_nat_two_pi, Real.cos_neg]
+      have hsin_eq : Real.sin (Real.pi * y) = -Real.sin (Real.pi * s) := by
+        rw [show Real.pi * y = -(Real.pi * s) + (1 : ℕ) * (2 * Real.pi) by dsimp [s]; ring,
+          sin_add_nat_two_pi, Real.sin_neg]
+      have hpis_nn : 0 ≤ Real.pi * s := mul_nonneg Real.pi_pos.le hs_nn
+      have hpis_ub : Real.pi * s ≤ 0.126 := by nlinarith [hpi_lt, hs_ub]
+      have hcos_lb : 0.99 < Real.cos (Real.pi * s) := by
+        have := Real.one_sub_sq_div_two_le_cos (x := Real.pi * s)
+        nlinarith [hpis_nn]
+      have hsin_nn : 0 ≤ Real.sin (Real.pi * s) :=
+        Real.sin_nonneg_of_nonneg_of_le_pi hpis_nn (by linarith [hpis_ub, Real.pi_gt_three])
+      have hterm : 0 ≤ Real.pi * (2 * y + 1) / 4 * Real.sin (Real.pi * s) := by
+        have := Real.pi_pos; have := hy.1; positivity
+      unfold chamberlandF'
+      rw [hcos_eq, hsin_eq]
+      linarith
+    have hderiv2_bd : ∀ t ∈ Set.Icc (39 / 40 : ℝ) 1,
+        0 ≤ deriv (fun z => chamberlandF^[2] z) t ∧
+        deriv (fun z => chamberlandF^[2] z) t ≤ 9 / 10 := by
+      intro t ht
+      rw [(chamberlandF_iter_deriv 2 t).deriv, Finset.prod_range_succ, Finset.prod_range_one]
+      simp only [Function.iterate_zero, Function.iterate_one, id_eq]
+      obtain ⟨hft_mem, hfp_lo, hfp_hi⟩ := hstep_ft t ht
+      obtain ⟨hfy_lo, hfy_hi⟩ := hstep_fy (chamberlandF t) hft_mem
+      exact ⟨mul_nonneg hfp_lo hfy_lo, by nlinarith⟩
+    have hf2_1 : chamberlandF^[2] 1 = 1 := by
+      simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
+      have hf1 : chamberlandF 1 = 2 := by simpa [shortcutStep] using chamberlandF_nat 1
+      have hf2 : chamberlandF 2 = 1 := by simpa [shortcutStep] using chamberlandF_nat 2
+      rw [hf1, hf2]
+    have hcontract : ∀ t ∈ Set.Icc (39 / 40 : ℝ) 1,
+        |chamberlandF^[2] t - 1| ≤ (9 / 10 : ℝ) * |t - 1| := by
+      intro t ht
+      rcases eq_or_lt_of_le ht.2 with rfl | hlt
+      · rw [hf2_1, sub_self, abs_zero, mul_zero]
+      · obtain ⟨ξ, hξ_mem, hξ_slope⟩ := exists_deriv_eq_slope (fun z => chamberlandF^[2] z) hlt
+          ((continuous_chamberlandF.comp continuous_chamberlandF).continuousOn)
+          (fun z _ => (chamberlandF_iter_deriv 2 z).differentiableAt.differentiableWithinAt)
+        have hbd := hderiv2_bd ξ ⟨ht.1.trans hξ_mem.1.le, hξ_mem.2.le⟩
+        rw [hf2_1] at hξ_slope
+        have hsub_pos : 0 < 1 - t := sub_pos.mpr hlt
+        have heq : chamberlandF^[2] t - 1 = -deriv (fun z => chamberlandF^[2] z) ξ * (1 - t) := by
+          rw [hξ_slope]; field_simp [hsub_pos.ne']; ring
+        rw [heq, abs_mul, abs_neg, abs_of_nonneg hbd.1, abs_of_nonneg hsub_pos.le, abs_sub_comm t 1,
+          abs_of_nonneg hsub_pos.le]
+        exact mul_le_mul_of_nonneg_right hbd.2 hsub_pos.le
+    refine ⟨fun t ht => ?_, hcontract⟩
+    have hmono : MonotoneOn (fun z => chamberlandF^[2] z) (Set.Icc (39 / 40 : ℝ) 1) := by
+      apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+        (continuous_chamberlandF.comp continuous_chamberlandF).continuousOn
+        (fun z _ => (chamberlandF_iter_deriv 2 z).differentiableAt.differentiableWithinAt)
+      intro z hz
+      rw [interior_Icc] at hz
+      exact (hderiv2_bd z ⟨hz.1.le, hz.2.le⟩).1
+    have hle1 : chamberlandF^[2] t ≤ 1 := by
+      rw [← hf2_1]
+      exact hmono ht ⟨by norm_num, le_rfl⟩ ht.2
+    have hge : (39 / 40 : ℝ) ≤ chamberlandF^[2] t := by
+      have hc := hcontract t ht
+      rw [abs_of_nonpos (by linarith [hle1]), abs_of_nonpos (by linarith [ht.2])] at hc
+      linarith [ht.1]
+    exact ⟨hge, hle1⟩
+  have horb_bd : ∀ k : ℕ, chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2)) ∈ Set.Icc (39 / 40 : ℝ) 1 ∧
+      |chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2)) - 1| ≤
+        (9 / 10 : ℝ) ^ k * |chamberlandF (chamberlandCrit 2) - 1| := by
+    intro k
+    induction k with
+    | zero => simpa using hfc2_mem
+    | succ k ih =>
+      rw [show 2 * (k + 1) = 2 + 2 * k by omega, Function.iterate_add_apply]
+      refine ⟨hmaps2.1 ih.1, ?_⟩
+      have hstep := hmaps2.2 (chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2))) ih.1
+      calc
+        |chamberlandF^[2] (chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2))) - 1|
+            ≤ (9 / 10 : ℝ) * |chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2)) - 1| := hstep
+        _ ≤ (9 / 10 : ℝ) * ((9 / 10 : ℝ) ^ k * |chamberlandF (chamberlandCrit 2) - 1|) :=
+              mul_le_mul_of_nonneg_left ih.2 (by norm_num)
+        _ = (9 / 10 : ℝ) ^ (k + 1) * |chamberlandF (chamberlandCrit 2) - 1| := by rw [pow_succ']; ring
+  have htend_fc2_even :
+      Tendsto (fun k : ℕ => chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2))) atTop (nhds 1) := by
+    rw [Metric.tendsto_atTop]
+    have hpow0 : Tendsto (fun k : ℕ => (9 / 10 : ℝ) ^ k * |chamberlandF (chamberlandCrit 2) - 1|)
+        atTop (nhds 0) := by
+      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num : (9 / 10 : ℝ) < 1)).mul_const
+        |chamberlandF (chamberlandCrit 2) - 1|
+    intro ε hε
+    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hpow0) ε hε
+    refine ⟨N, fun k hk => ?_⟩
+    have hkN := hN k hk
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hkN
+    rw [Real.dist_eq]
+    exact lt_of_le_of_lt (horb_bd k).2 hkN
+  have htend_odd : Tendsto (fun k : ℕ => chamberlandF^[2 * k + 1] (chamberlandCrit 2)) atTop (nhds 1) := by
+    have heq : (fun k : ℕ => chamberlandF^[2 * k + 1] (chamberlandCrit 2)) =
+        (fun k : ℕ => chamberlandF^[2 * k] (chamberlandF (chamberlandCrit 2))) := by
+      ext k
+      rw [show 2 * k + 1 = 2 * k + 1 by rfl, Function.iterate_add_apply, Function.iterate_one]
+    rw [heq]
+    exact htend_fc2_even
+  have htend_even : Tendsto (fun k : ℕ => chamberlandF^[2 * k] (chamberlandCrit 2))
+      atTop (nhds (chamberlandF 1)) := by
+    have hf1 : chamberlandF 1 = 2 := by simpa [shortcutStep] using chamberlandF_nat 1
+    have hshift : Tendsto (fun k : ℕ => chamberlandF^[2 * (k + 1)] (chamberlandCrit 2))
+        atTop (nhds (chamberlandF 1)) := by
+      have heq : (fun k : ℕ => chamberlandF^[2 * (k + 1)] (chamberlandCrit 2)) =
+          (fun k : ℕ => chamberlandF (chamberlandF^[2 * k + 1] (chamberlandCrit 2))) := by
+        ext k
+        rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, Function.iterate_succ_apply']
+      rw [heq]
+      exact (continuous_chamberlandF.continuousAt (x := 1)).tendsto.comp htend_odd
+    exact (tendsto_add_atTop_iff_nat 1).mp hshift
+  have hc2_I2 : chamberlandCrit 2 ∈ Set.Icc (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨(chamberlandMu_strictMono.monotone (by decide : 1 ≤ 2)).trans (chamberlandCrit_spec 2 (by decide)).1.le,
+     (chamberlandCrit_spec 2 (by decide)).2.1.le⟩
+  exact ⟨hc2_I2, Or.inr ⟨htend_even, htend_odd⟩⟩
+
+private lemma I2_crit_set :
+    {x ∈ Set.Icc (chamberlandMu 1) (chamberlandMu 3) | deriv chamberlandF x = 0} =
+      {chamberlandCrit 1, chamberlandCrit 2} := by
+  have hmu1_pos : 0 < chamberlandMu 1 := by
+    have := (chamberlandMu_half_mem 1 le_rfl).1 rfl; norm_num at this; exact this.1
+  ext x
+  simp only [Set.mem_Icc, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨⟨hx1, hx3⟩, hcrit⟩
+    obtain ⟨n, rfl⟩ := chamberlandCrit_exhaustive (le_trans hmu1_pos.le hx1) hcrit
+    have hn_lt3 : n + 1 < 3 := by
+      by_contra hge
+      have hmu_le : chamberlandMu 3 ≤ chamberlandMu (n + 1) :=
+        chamberlandMu_strictMono.monotone (by omega)
+      linarith [(chamberlandCrit_spec (n + 1) (by omega)).1]
+    rcases (by omega : n = 0 ∨ n = 1) with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact ⟨⟨(chamberlandCrit_spec 1 le_rfl).1.le,
+        (chamberlandCrit_spec 1 le_rfl).2.1.le.trans (chamberlandMu_strictMono.monotone (by decide : 2 ≤ 3))⟩,
+        (chamberlandCrit_spec 1 le_rfl).2.2.1⟩
+    · exact ⟨⟨(chamberlandMu_strictMono.monotone (by decide : 1 ≤ 2)).trans
+        (chamberlandCrit_spec 2 (by decide)).1.le,
+        (chamberlandCrit_spec 2 (by decide)).2.1.le⟩,
+        (chamberlandCrit_spec 2 (by decide)).2.2.1⟩
+
+private lemma chamberlandF'_mu3_gt_one : 1 < deriv chamberlandF (chamberlandMu 3) := by
+  have hmu3 := mu3_bounds
+  have hspec := chamberlandMu_spec 3 (by decide)
+  have hcos : Real.cos (Real.pi * chamberlandMu 3) = 1 / (2 * chamberlandMu 3 + 1) := by
+    have hfix := (chamberlandF_fixed_iff (by linarith [hmu3.1])).mp hspec.2
+    exact eq_div_of_mul_eq (by linarith [hmu3.1]) (by linarith [hfix])
+  have hcos_lt : Real.cos (Real.pi * chamberlandMu 3) < 1 / 5 := by
+    rw [hcos, div_lt_iff₀ (by linarith [hmu3.1])]
+    linarith [hmu3.1]
+  have hcos_pos : 0 < Real.cos (Real.pi * chamberlandMu 3) := by
+    rw [hcos]; exact div_pos one_pos (by linarith [hmu3.1])
+  have hsin_pos : 0 < Real.sin (Real.pi * chamberlandMu 3) := by
+    have heq : Real.sin (Real.pi * chamberlandMu 3) =
+        Real.sin (Real.pi * (chamberlandMu 3 - 2)) := by
+      rw [show Real.pi * chamberlandMu 3 =
+          Real.pi * (chamberlandMu 3 - 2) + (1 : ℕ) * (2 * Real.pi) by ring,
+        sin_add_nat_two_pi]
+    rw [heq]
+    exact Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos (by linarith [hmu3.1]))
+      (by nlinarith [hmu3.2, Real.pi_pos])
+  have hsin_gt : (4 / 5 : ℝ) < Real.sin (Real.pi * chamberlandMu 3) := by
+    have hsq : Real.cos (Real.pi * chamberlandMu 3) ^ 2 < 1 / 25 := by nlinarith
+    have hssq : (16 / 25 : ℝ) < Real.sin (Real.pi * chamberlandMu 3) ^ 2 := by
+      linarith [Real.sin_sq_add_cos_sq (Real.pi * chamberlandMu 3)]
+    nlinarith
+  rw [deriv_chamberlandF]
+  unfold chamberlandF'
+  have hpi3 : 3 < Real.pi := Real.pi_gt_three
+  have hfac : (3 : ℝ) * (2 * (12 / 5 : ℝ) + 1) / 4 ≤ Real.pi * (2 * chamberlandMu 3 + 1) / 4 := by
+    nlinarith [hmu3.1, hpi3]
+  nlinarith [hfac, hsin_gt, hcos_lt]
+
+/-- **Chamberland (1996) Theorem 3.2 (pp. 8–9):**
+Unconditional invariance of `I₂ = [μ₁, μ₃]`, exact critical set `{c₁, c₂}`, existence of the
+two distinct attracting `2`-cycles `A₁ = {1, 2}` (`|(f^2)'(1)| = 3/4 < 1`) and
+`A₂ = {a₂, f(a₂)}` (`a₂ ∈ (7/6, 6/5)`, `f(a₂) ∈ (2, μ₃)`, `|(f^2)'(a₂)| < 1`), and
+unconditional convergence of the critical orbits `ω(c₁) = A₂` and `ω(c₂) = A₁`. -/
 theorem chamberland_theorem_3_2 :
     Set.MapsTo chamberlandF (Set.Icc (chamberlandMu 1) (chamberlandMu 3))
       (Set.Icc (chamberlandMu 1) (chamberlandMu 3)) ∧
+    {x ∈ Set.Icc (chamberlandMu 1) (chamberlandMu 3) | deriv chamberlandF x = 0} =
+      {chamberlandCrit 1, chamberlandCrit 2} ∧
     (chamberlandF 1 = 2 ∧ chamberlandF 2 = 1 ∧ |deriv (fun t => chamberlandF^[2] t) 1| = 3 / 4) ∧
+    chamberlandCrit 2 ∈
+      chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) 1 ∧
     ∃ a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5),
       chamberlandF a₂ ∈ Set.Ioo 2 (chamberlandMu 3) ∧
       chamberlandF^[2] a₂ = a₂ ∧ chamberlandF a₂ ≠ a₂ ∧
-      |deriv (fun t => chamberlandF^[2] t) a₂| < 1 := by
-  refine ⟨chamberlandF_mapsTo_I2, ⟨?_, ?_, ?_⟩, exists_second_attracting_two_cycle⟩
+      |deriv (fun t => chamberlandF^[2] t) a₂| < 1 ∧
+      chamberlandCrit 1 ∈
+        chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) a₂ := by
+  refine ⟨chamberlandF_mapsTo_I2, I2_crit_set, ⟨?_, ?_, ?_⟩, crit2_in_A1_basin, ?_⟩
   · simpa [shortcutStep] using chamberlandF_nat 1
   · simpa [shortcutStep] using chamberlandF_nat 2
   · rw [(chamberlandF_iter_deriv 2 1).deriv, Finset.prod_range_succ, Finset.prod_range_one]
@@ -1945,15 +2806,109 @@ theorem chamberland_theorem_3_2 :
       unfold chamberlandF'
       rw [show Real.pi * 2 = (1 : ℕ) * (2 * Real.pi) by ring, cos_nat_two_pi, sin_nat_two_pi]; norm_num
     rw [hf1, hf2]; norm_num
+  · obtain ⟨a₂, ha₂_ioo, hfa₂_ioo, ha₂_fix, ha₂_ne, hderiv⟩ := exists_second_attracting_two_cycle
+    exact ⟨a₂, ha₂_ioo, hfa₂_ioo, ha₂_fix, ha₂_ne, hderiv, crit1_in_A2_basin ha₂_ioo ha₂_fix⟩
 
 /-- **Chamberland (1996) Theorem 3.2 Lebesgue Measure-Zero Partition (Conditional on Singer + Blokh–Lyubich):**
-Explicitly parameterized on `SingerBlokhLyubichOnI2` (no custom axioms). -/
+Explicitly parameterized on the general bimodal theorem `SingerBlokhLyubichOnI2` (zero custom
+axioms), discharging all analytic, Schwarzian, endpoint, critical-point, and critical-orbit
+hypotheses directly for `chamberlandF` on `I₂ = [μ₁, μ₃]`. -/
 theorem chamberland_theorem_3_2_measure_zero (hsbl : SingerBlokhLyubichOnI2) :
-    ∃ (Ω₁ Ω₂ Γ : Set ℝ),
+    ∃ a₂ ∈ Set.Ioo (7 / 6 : ℝ) (6 / 5),
+      chamberlandF^[2] a₂ = a₂ ∧
+      let Ω₁ := chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) 1
+      let Ω₂ := chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) a₂
+      let Γ := Set.Icc (chamberlandMu 1) (chamberlandMu 3) \ (Ω₁ ∪ Ω₂)
       Set.Icc (chamberlandMu 1) (chamberlandMu 3) = Ω₁ ∪ Ω₂ ∪ Γ ∧
-      MeasureTheory.volume Γ = 0 := by
-  obtain ⟨Ω₁, Ω₂, Γ, hpart, _, _, hmeas⟩ := hsbl
-  exact ⟨Ω₁, Ω₂, Γ, hpart, hmeas⟩
+      Disjoint Ω₁ Ω₂ ∧ Disjoint Ω₁ Γ ∧ Disjoint Ω₂ Γ ∧
+      MeasureTheory.volume Γ = 0 ∧
+      ∀ q ∈ Set.Icc (chamberlandMu 1) (chamberlandMu 3),
+        (∃ m : ℕ, 1 ≤ m ∧ chamberlandF^[m] q = q ∧ |deriv (fun t => chamberlandF^[m] t) q| ≤ 1) →
+        q = 1 ∨ q = 2 ∨ q = a₂ ∨ q = chamberlandF a₂ := by
+  obtain ⟨hmaps, hcrit_set, ⟨hf1, hf2, hA1_deriv⟩, hc2_bas, a₂, ha₂_ioo, hfa₂_ioo, ha₂_fix, ha₂_ne,
+    hA2_deriv, hc1_bas⟩ := chamberland_theorem_3_2
+  have hmu1_pos : 0 < chamberlandMu 1 := by
+    have := (chamberlandMu_half_mem 1 le_rfl).1 rfl; norm_num at this; exact this.1
+  have hmu1_lt3 : chamberlandMu 1 < chamberlandMu 3 := chamberlandMu_strictMono (by decide : 1 < 3)
+  have hmu1_lt_1 : chamberlandMu 1 < 1 := (chamberlandMu_spec 1 le_rfl).1.2
+  have h2_lt_mu3 : 2 < chamberlandMu 3 := by linarith [mu3_bounds.1]
+  have h1_I2 : (1 : ℝ) ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) := ⟨hmu1_lt_1, by linarith⟩
+  have h2_I2 : (2 : ℝ) ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) := ⟨by linarith, h2_lt_mu3⟩
+  have ha2_I2 : a₂ ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨hmu1_lt_1.trans (by linarith [ha₂_ioo.1]), (by linarith [ha₂_ioo.2] : a₂ < 2).trans h2_lt_mu3⟩
+  have hfa2_I2 : chamberlandF a₂ ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨(hmu1_lt_1.trans (by norm_num : (1 : ℝ) < 2)).trans hfa₂_ioo.1, hfa₂_ioo.2⟩
+  have hc1_I2 : chamberlandCrit 1 ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨(chamberlandCrit_spec 1 le_rfl).1,
+     (chamberlandCrit_spec 1 le_rfl).2.1.trans (chamberlandMu_strictMono (by decide : 2 < 3))⟩
+  have hc2_I2 : chamberlandCrit 2 ∈ Set.Ioo (chamberlandMu 1) (chamberlandMu 3) :=
+    ⟨(chamberlandMu_strictMono (by decide : 1 < 2)).trans (chamberlandCrit_spec 2 (by decide)).1,
+     (chamberlandCrit_spec 2 (by decide)).2.1⟩
+  have hdiff1 : Differentiable ℝ chamberlandF := fun x => (hasDerivAt_chamberlandF x).differentiableAt
+  have hdiff2 : Differentiable ℝ (deriv chamberlandF) := by
+    rw [show deriv chamberlandF = chamberlandF' from funext deriv_chamberlandF]
+    exact fun x => (hasDerivAt_chamberlandF' x).differentiableAt
+  have hdiff3 : Differentiable ℝ (deriv (deriv chamberlandF)) := by
+    rw [show deriv (deriv chamberlandF) = chamberlandF'' from funext deriv2_chamberlandF]
+    exact fun x => (hasDerivAt_chamberlandF'' x).differentiableAt
+  have hlem21 := chamberland_lemma_2_1
+  have hthm31 := chamberland_theorem_3_1
+  have hset_ne : ({1, chamberlandF 1} : Set ℝ) ≠ {a₂, chamberlandF a₂} := by
+    intro h
+    have hmem : (1 : ℝ) ∈ ({a₂, chamberlandF a₂} : Set ℝ) := h ▸ Set.mem_insert 1 _
+    rcases hmem with h1a | h1fa
+    · linarith [ha₂_ioo.1, h1a]
+    · rw [Set.mem_singleton_iff] at h1fa
+      linarith [hfa₂_ioo.1, h1fa]
+  have hsbl_inst := hsbl chamberlandF (chamberlandMu 1) (chamberlandMu 3)
+    (chamberlandCrit 1) (chamberlandCrit 2) 1 a₂
+    hmu1_lt3 continuous_chamberlandF hdiff1 hdiff2 hdiff3 hmaps
+    (fun x hx hne => hlem21.1 x (le_trans hmu1_pos.le hx.1) hne)
+    (fun x hx h0 => hlem21.2.1 x (le_trans hmu1_pos.le hx.1) h0)
+    ⟨(chamberlandMu_spec 1 le_rfl).2, hthm31.2.2.1, (chamberlandMu_spec 3 (by decide)).2,
+      chamberlandF'_mu3_gt_one⟩
+    ⟨hc1_I2, hc2_I2, chamberlandCrit_strictMono (by decide : 0 < 1), hcrit_set⟩
+    ⟨h1_I2, by simpa [hf1] using h2_I2,
+      by simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq, hf1, hf2],
+      by linarith [hf1], by
+        simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq] at hA1_deriv ⊢
+        linarith [hA1_deriv]⟩
+    ⟨ha2_I2, hfa2_I2, ha₂_fix, ha₂_ne, hA2_deriv⟩
+    hset_ne hc2_bas hc1_bas
+  refine ⟨a₂, ha₂_ioo, ha₂_fix, ?_⟩
+  dsimp only
+  set Ω₁ := chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) 1
+  set Ω₂ := chamberlandTwoCycleBasin chamberlandF (chamberlandMu 1) (chamberlandMu 3) a₂
+  set Γ := Set.Icc (chamberlandMu 1) (chamberlandMu 3) \ (Ω₁ ∪ Ω₂)
+  have hsub1 : Ω₁ ⊆ Set.Icc (chamberlandMu 1) (chamberlandMu 3) := fun _ hx => hx.1
+  have hsub2 : Ω₂ ⊆ Set.Icc (chamberlandMu 1) (chamberlandMu 3) := fun _ hx => hx.1
+  have hpart : Set.Icc (chamberlandMu 1) (chamberlandMu 3) = Ω₁ ∪ Ω₂ ∪ Γ := by
+    ext x
+    constructor
+    · intro hx
+      by_cases h : x ∈ Ω₁ ∪ Ω₂
+      · exact Or.inl h
+      · exact Or.inr ⟨hx, h⟩
+    · rintro ((hx | hx) | ⟨hx, _⟩)
+      · exact hsub1 hx
+      · exact hsub2 hx
+      · exact hx
+  have hdisj12 : Disjoint Ω₁ Ω₂ := by
+    rw [Set.disjoint_left]
+    intro x hx1 hx2
+    rcases hx1.2 with ⟨h1e, _⟩ | ⟨h1e, _⟩ <;> rcases hx2.2 with ⟨h2e, _⟩ | ⟨h2e, _⟩
+    · have := tendsto_nhds_unique h1e h2e; linarith [ha₂_ioo.1]
+    · have := tendsto_nhds_unique h1e h2e; linarith [hfa₂_ioo.1]
+    · have := tendsto_nhds_unique h1e h2e; rw [hf1] at this; linarith [ha₂_ioo.2]
+    · have := tendsto_nhds_unique h1e h2e; rw [hf1] at this; linarith [hfa₂_ioo.1]
+  have hdisj1G : Disjoint Ω₁ Γ := Set.disjoint_left.mpr fun _ hx1 hxG => hxG.2 (Or.inl hx1)
+  have hdisj2G : Disjoint Ω₂ Γ := Set.disjoint_left.mpr fun _ hx2 hxG => hxG.2 (Or.inr hx2)
+  refine ⟨hpart, hdisj12, hdisj1G, hdisj2G, hsbl_inst.1, fun q hq hex => ?_⟩
+  rcases hsbl_inst.2 q hq hex with h | h | h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl (by rwa [hf1] at h))
+  · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr h))
 
 /-- **Chamberland (1996) Theorem 3.3 (p. 9):**
 Every cycle of `shortcutStep` on `ℤ⁺` (`m ≥ 1`, `k ≥ 1`, `iterShortcut k m = m`) is an
@@ -2073,22 +3028,107 @@ theorem chamberland_theorem_3_3 (m k : ℕ) (_hm : 1 ≤ m) (hk : 1 ≤ k)
 
 /-! ## 5. Theorems 4.2, 4.3, 4.4, & 6.1: Chaos, Dense Expansion, Divergent Orbits & General Interpolations -/
 
-/-- Predicate `IsAttractedToPeriodic g x`: `x` converges along some subsequence `m * p + j` to a
-periodic orbit `{g^[j] z | j < p}` of `g`. -/
+/-- Predicate `IsAttractedToPeriodic g x`: `x` converges along all residue classes `m * p + j` to
+a periodic orbit `{g^[j] z | j < p}` of `g`. -/
 def IsAttractedToPeriodic (g : ℝ → ℝ) (x : ℝ) : Prop :=
   ∃ (p : ℕ) (z : ℝ), 1 ≤ p ∧ g^[p] z = z ∧
     ∀ j : ℕ, Tendsto (fun m : ℕ => g^[m * p + j] x) atTop (nhds (g^[j] z))
 
-/-- Chamberland's bounded residual unstable set `U_f^0` in `[μ₃, ∞)`. -/
-def chamberlandUf0 : Set ℝ :=
-  {x : ℝ | chamberlandMu 3 ≤ x ∧ (∀ k : ℕ, chamberlandMu 3 ≤ chamberlandF^[k] x) ∧
-    BddAbove (Set.range fun k : ℕ => chamberlandF^[k] x) ∧
-    ¬ IsAttractedToPeriodic chamberlandF x}
+/-- Chamberland's residual set `R_f = {x ∈ [μ₃, ∞) | ∀ k, μ₃ ≤ f^k(x)}` (Paper §3, p. 9). -/
+def chamberlandRf : Set ℝ :=
+  {x : ℝ | chamberlandMu 3 ≤ x ∧ ∀ k : ℕ, chamberlandMu 3 ≤ chamberlandF^[k] x}
 
-/-- Chamberland's divergent set `U_f^∞` in `[μ₃, ∞)`. -/
+/-- Predicate that `z ∈ R_f` generates an attracting periodic orbit of period `p ≥ 1` in `I₃`. -/
+def IsAttractingPeriodicInI3 (p : ℕ) (z : ℝ) : Prop :=
+  1 ≤ p ∧ z ∈ chamberlandRf ∧ chamberlandF^[p] z = z ∧
+    |deriv (fun t : ℝ => chamberlandF^[p] t) z| < 1
+
+/-- Chamberland's stable set `S_f ⊆ R_f`: complete basins of attraction of all attracting
+periodic orbits of `chamberlandF` in `I₃ = [μ₃, ∞)` (Paper §3, p. 9). -/
+def chamberlandSf : Set ℝ :=
+  {x ∈ chamberlandRf | ∃ (p : ℕ) (z : ℝ), IsAttractingPeriodicInI3 p z ∧
+    ∀ j : ℕ, Tendsto (fun m : ℕ => chamberlandF^[m * p + j] x) atTop (nhds (chamberlandF^[j] z))}
+
+/-- Chamberland's unstable set `U_f = R_f \ S_f` (Paper §3, p. 9). -/
+def chamberlandUf : Set ℝ := chamberlandRf \ chamberlandSf
+
+/-- Chamberland's bounded unstable set `U_f^0 = {x ∈ U_f | orbit is bounded}` (Paper §3, p. 11). -/
+def chamberlandUf0 : Set ℝ :=
+  {x ∈ chamberlandUf | BddAbove (Set.range fun k : ℕ => chamberlandF^[k] x)}
+
+/-- Chamberland's unbounded/divergent set `U_f^∞ = {x ∈ R_f | limsup f^k(x) = ∞}`
+(Paper §3, p. 11). -/
 def chamberlandUfInf : Set ℝ :=
-  {x : ℝ | chamberlandMu 3 ≤ x ∧ (∀ k : ℕ, chamberlandMu 3 ≤ chamberlandF^[k] x) ∧
-    Tendsto (fun k : ℕ => chamberlandF^[k] x) atTop atTop}
+  {x ∈ chamberlandRf | ¬ BddAbove (Set.range fun k : ℕ => chamberlandF^[k] x)}
+
+private lemma bddAbove_of_isAttractedToPeriodic {g : ℝ → ℝ} {x : ℝ}
+    (hatt : IsAttractedToPeriodic g x) :
+    BddAbove (Set.range fun k : ℕ => g^[k] x) := by
+  rcases hatt with ⟨p, z, hp, _, hconv⟩
+  have hbdd_j : ∀ j : ℕ, ∃ B : ℝ, ∀ m : ℕ, g^[m * p + j] x ≤ B := fun j => by
+    obtain ⟨B, hB⟩ := (hconv j).bddAbove_range
+    exact ⟨B, fun m => hB ⟨m, rfl⟩⟩
+  choose B hB using hbdd_j
+  refine ⟨(Finset.range p).sup' ⟨0, Finset.mem_range.mpr hp⟩ B, ?_⟩
+  rintro _ ⟨k, rfl⟩
+  have hdiv : (k / p) * p + k % p = k := by rw [Nat.mul_comm]; exact Nat.div_add_mod k p
+  have hmod : k % p ∈ Finset.range p := Finset.mem_range.mpr (Nat.mod_lt k hp)
+  calc
+    g^[k] x = g^[(k / p) * p + k % p] x := by rw [hdiv]
+    _ ≤ B (k % p) := hB (k % p) (k / p)
+    _ ≤ (Finset.range p).sup' ⟨0, Finset.mem_range.mpr hp⟩ B := Finset.le_sup' B hmod
+
+lemma chamberlandUfInf_subset_Uf : chamberlandUfInf ⊆ chamberlandUf := by
+  intro x ⟨hxR, hnot_bdd⟩
+  refine ⟨hxR, fun hxS => hnot_bdd ?_⟩
+  rcases hxS with ⟨_, p, z, ⟨hp, _, hfix, _⟩, hconv⟩
+  exact bddAbove_of_isAttractedToPeriodic ⟨p, z, hp, hfix, hconv⟩
+
+lemma chamberlandUf_eq_union : chamberlandUf = chamberlandUf0 ∪ chamberlandUfInf := by
+  ext x
+  constructor
+  · intro hx
+    by_cases hbdd : BddAbove (Set.range fun k : ℕ => chamberlandF^[k] x)
+    · exact Or.inl ⟨hx, hbdd⟩
+    · exact Or.inr ⟨hx.1, hbdd⟩
+  · rintro (⟨hxU, _⟩ | hxInf)
+    · exact hxU
+    · exact chamberlandUfInf_subset_Uf hxInf
+
+lemma chamberlandUf0_disjoint_UfInf : Disjoint chamberlandUf0 chamberlandUfInf :=
+  Set.disjoint_left.mpr fun _ hx0 hxInf => hxInf.2 hx0.2
+
+lemma chamberlandMu3_mem_Uf0 : chamberlandMu 3 ∈ chamberlandUf0 := by
+  have hmu3_fix : chamberlandF (chamberlandMu 3) = chamberlandMu 3 :=
+    (chamberlandMu_spec 3 (by decide)).2
+  have hmu3_R : chamberlandMu 3 ∈ chamberlandRf :=
+    ⟨le_rfl, fun k => by rw [Function.iterate_fixed hmu3_fix k]⟩
+  have hmu3_notS : chamberlandMu 3 ∉ chamberlandSf := by
+    rintro ⟨_, p, z, ⟨hp, _, hfix, hderiv⟩, hconv⟩
+    have hconst : (fun m : ℕ => chamberlandF^[m * p + 0] (chamberlandMu 3)) =
+        fun _ => chamberlandMu 3 := by
+      ext m; exact Function.iterate_fixed hmu3_fix (m * p + 0)
+    have htend := hconv 0
+    rw [hconst, Function.iterate_zero, id_eq] at htend
+    have hz_eq : z = chamberlandMu 3 := tendsto_nhds_unique htend tendsto_const_nhds
+    rw [hz_eq] at hderiv
+    have hderiv_p : deriv (fun t : ℝ => chamberlandF^[p] t) (chamberlandMu 3) =
+        (deriv chamberlandF (chamberlandMu 3)) ^ p := by
+      rw [(chamberlandF_iter_deriv p (chamberlandMu 3)).deriv, deriv_chamberlandF]
+      have hconst_prod :
+          ∏ i ∈ Finset.range p, chamberlandF' (chamberlandF^[i] (chamberlandMu 3)) =
+            ∏ _i ∈ Finset.range p, chamberlandF' (chamberlandMu 3) := by
+        refine Finset.prod_congr rfl fun i _ => ?_
+        rw [Function.iterate_fixed hmu3_fix i]
+      rw [hconst_prod, Finset.prod_const, Finset.card_range]
+    rw [hderiv_p, abs_pow] at hderiv
+    have hgt1 : 1 < |deriv chamberlandF (chamberlandMu 3)| :=
+      lt_of_lt_of_le chamberlandF'_mu3_gt_one (le_abs_self _)
+    have hpow_gt1 : 1 < |deriv chamberlandF (chamberlandMu 3)| ^ p :=
+      one_lt_pow₀ hgt1 (Nat.ne_of_gt hp)
+    linarith
+  exact ⟨⟨hmu3_R, hmu3_notS⟩,
+    ⟨chamberlandMu 3, fun _ ⟨k, hk⟩ => by dsimp only at hk; rw [← hk, Function.iterate_fixed hmu3_fix k]⟩⟩
 
 private lemma continuous_iter {g : ℝ → ℝ} (hg : Continuous g) (k : ℕ) :
     Continuous (fun x => g^[k] x) := by
@@ -2100,66 +3140,200 @@ private lemma continuous_iter {g : ℝ → ℝ} (hg : Continuous g) (k : ℕ) :
     rw [heq]
     exact hg.comp ih
 
-private lemma ivt_preimage_Icc {g : ℝ → ℝ} (hg : Continuous g) {a b c d : ℝ}
+private lemma continuousOn_iter {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ici (0 : ℝ)))
+    (hmaps : Set.MapsTo g (Set.Ici (0 : ℝ)) (Set.Ici (0 : ℝ))) (k : ℕ) :
+    ContinuousOn (fun x => g^[k] x) (Set.Ici (0 : ℝ)) := by
+  induction k with
+  | zero => exact continuousOn_id
+  | succ k ih =>
+    have heq : (fun x => g^[k + 1] x) = g ∘ (fun x => g^[k] x) := by
+      ext x; rw [Function.iterate_succ_apply', Function.comp_apply]
+    rw [heq]
+    exact hg.comp ih (fun x hx => hmaps.iterate k hx)
+
+private lemma ivt_preimage_Icc {g : ℝ → ℝ} {a b c d : ℝ}
+    (hg : ContinuousOn g (Set.Icc a b))
     (hab : a ≤ b) (_hcd : c ≤ d)
     (hcross : (g a ≤ c ∧ d ≤ g b) ∨ (g b ≤ c ∧ d ≤ g a)) :
     Set.Icc c d ⊆ g '' Set.Icc a b := by
   intro y hy
   rcases hcross with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact intermediate_value_Icc hab hg.continuousOn ⟨h1.trans hy.1, hy.2.trans h2⟩
-  · exact intermediate_value_Icc' hab hg.continuousOn ⟨hy.1.trans' h1, h2.trans' hy.2⟩
+  · exact intermediate_value_Icc hab hg ⟨h1.trans hy.1, hy.2.trans h2⟩
+  · exact intermediate_value_Icc' hab hg ⟨hy.1.trans' h1, h2.trans' hy.2⟩
+
+/-- Existence of a genuine period-`3` orbit `{z, f(z), f²(z)} ⊂ (μ₃, μ₅)` (Chamberland 1996, p. 12). -/
+private lemma exists_three_cycle_in_mu3_mu5 :
+    ∃ z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5),
+      chamberlandF z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) ∧
+      chamberlandF^[2] z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) ∧
+      chamberlandF^[3] z = z ∧ chamberlandF z ≠ z ∧ chamberlandF^[2] z ≠ z := by
+  have hmu3_lt_83 : chamberlandMu 3 < 8 / 3 := by linarith [mu3_bounds.2]
+  have hmu5_gt_442 : (4.42 : ℝ) < chamberlandMu 5 := by
+    have hasym := (abs_le.mp (chamberlandMu_asym 5 (by decide))).1
+    have hpi3 : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
+    have hinv : 1 / (Real.pi * (5 : ℕ)) ≤ 1 / 15 :=
+      one_div_le_one_div_of_le (by norm_num) (by push_cast; linarith)
+    push_cast at hasym
+    linarith
+  have hpi_gt : 3.1415 < Real.pi := Real.pi_gt_d4
+  have hpi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have hf83_eq : chamberlandF (8 / 3 : ℝ) = 89 / 24 := by
+    rw [chamberlandF_eq, show Real.pi * (8 / 3 : ℝ) = Real.pi / 3 + Real.pi / 3 + 2 * Real.pi by ring]
+    have hcos : Real.cos (Real.pi / 3 + Real.pi / 3 + 2 * Real.pi) = -1 / 2 := by
+      rw [Real.cos_add_two_pi, show Real.pi / 3 + Real.pi / 3 = 2 * (Real.pi / 3) by ring,
+        Real.cos_two_mul, Real.cos_pi_div_three]
+      norm_num
+    rw [hcos]; norm_num
+  have hf8924_bounds : (8 / 3 : ℝ) < chamberlandF (89 / 24 : ℝ) ∧ chamberlandF (89 / 24 : ℝ) < 3 := by
+    set u : ℝ := Real.pi * (7 / 24 : ℝ)
+    have hu_lo : 0.916 < u := by dsimp [u]; nlinarith
+    have hu_hi : u < 0.917 := by dsimp [u]; nlinarith
+    have hcos_eq : Real.cos (Real.pi * (89 / 24 : ℝ)) = Real.cos u := by
+      rw [show Real.pi * (89 / 24 : ℝ) = -u + (2 : ℕ) * (2 * Real.pi) by dsimp [u]; ring,
+        cos_add_nat_two_pi, Real.cos_neg]
+    have hcos_hi : Real.cos u < 0.612 := by
+      have hsin2 := Real.sin_gt_sub_cube (by linarith : 0 < u / 2)
+      have hsq : (u / 2) ^ 2 < 0.211 := by nlinarith
+      have hcub : (u / 2) ^ 3 < 0.097 := by nlinarith
+      have hsin_lb : 0.441 < Real.sin (u / 2) := by linarith
+      have hsin_sq : 0.441 ^ 2 < Real.sin (u / 2) ^ 2 := by nlinarith
+      have hcos_id : Real.cos u = 1 - 2 * Real.sin (u / 2) ^ 2 := by
+        have := Real.cos_two_mul (u / 2)
+        rw [show 2 * (u / 2) = u by ring] at this
+        linarith [Real.sin_sq_add_cos_sq (u / 2)]
+      linarith
+    have hcos_lo : 0.579 < Real.cos u := by
+      have := Real.one_sub_sq_div_two_le_cos (x := u); nlinarith
+    rw [chamberlandF_eq, hcos_eq]
+    constructor <;> nlinarith
+  have hmono_23 : StrictMonoOn chamberlandF (Set.Icc (2 : ℝ) 3) := by
+    apply strictMonoOn_of_deriv_pos (convex_Icc _ _) continuous_chamberlandF.continuousOn
+    intro x hx
+    rw [interior_Icc] at hx
+    rw [deriv_chamberlandF]
+    have hpos := chamberlandF'_pos_on_even_Icc 1 (x := x)
+      ⟨by norm_num; linarith [hx.1], by norm_num; linarith [hx.2]⟩
+    linarith
+  have hf3_83 : (8 / 3 : ℝ) < chamberlandF^[3] (8 / 3 : ℝ) := by
+    simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
+    rw [hf83_eq]
+    have hlt : chamberlandF (8 / 3 : ℝ) < chamberlandF (chamberlandF (89 / 24 : ℝ)) :=
+      hmono_23 ⟨by norm_num, by norm_num⟩
+        ⟨by linarith [hf8924_bounds.1], hf8924_bounds.2.le⟩ hf8924_bounds.1
+    linarith [hf83_eq]
+  have hf114_bounds : 4.14 < chamberlandF (11 / 4 : ℝ) ∧ chamberlandF (11 / 4 : ℝ) < 4.16 := by
+    have hsq2_lo : 1.414 < √2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have hsq2_hi : √2 < 1.415 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have heq : chamberlandF (11 / 4 : ℝ) = 3 + 13 * √2 / 16 := by
+      rw [chamberlandF_eq, show Real.pi * (11 / 4 : ℝ) = (Real.pi / 4 + Real.pi / 2) + 2 * Real.pi by ring,
+        Real.cos_add_two_pi, Real.cos_add_pi_div_two, Real.sin_pi_div_four]
+      ring
+    rw [heq]; constructor <;> linarith
+  have hf2_114_lt : chamberlandF^[2] (11 / 4 : ℝ) < 12 / 5 := by
+    simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
+    set y := chamberlandF (11 / 4 : ℝ)
+    set t : ℝ := Real.pi * (y - 4)
+    have ht_lo : 0.439 < t := by dsimp [t]; nlinarith [hf114_bounds.1]
+    have ht_hi : t < 0.503 := by dsimp [t]; nlinarith [hf114_bounds.2]
+    have hcos_eq : Real.cos (Real.pi * y) = Real.cos t := by
+      rw [show Real.pi * y = t + (2 : ℕ) * (2 * Real.pi) by dsimp [t]; ring,
+        cos_add_nat_two_pi]
+    have hcos_lb : 0.873 < Real.cos t := by
+      have := Real.one_sub_sq_div_two_le_cos (x := t); nlinarith
+    rw [chamberlandF_eq, hcos_eq]
+    nlinarith [hf114_bounds.1, hf114_bounds.2]
+  have hf3_114 : chamberlandF^[3] (11 / 4 : ℝ) < (11 / 4 : ℝ) := by
+    have hge_mu1 : chamberlandMu 1 ≤ chamberlandF^[2] (11 / 4 : ℝ) := by
+      have hmu1_lt : chamberlandMu 1 < 1 / 2 := by
+        have := (chamberlandMu_half_mem 1 le_rfl).1 rfl; norm_num at this; exact this.2
+      have hy_ge2 : 2 ≤ chamberlandF^[2] (11 / 4 : ℝ) := by
+        have h1 := chamberlandF_ge_half (by linarith [hf114_bounds.1] : 0 ≤ chamberlandF (11 / 4 : ℝ))
+        simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
+        linarith [hf114_bounds.1]
+      linarith
+    have hle_mu3 : chamberlandF^[2] (11 / 4 : ℝ) ≤ chamberlandMu 3 :=
+      le_trans hf2_114_lt.le mu3_bounds.1.le
+    have hstep_I2 := chamberlandF_mapsTo_I2 ⟨hge_mu1, hle_mu3⟩
+    rw [show chamberlandF^[3] (11 / 4 : ℝ) = chamberlandF (chamberlandF^[2] (11 / 4 : ℝ)) by
+      rw [Function.iterate_succ_apply']]
+    linarith [hstep_I2.2, mu3_bounds.2]
+  obtain ⟨z, hz_icc, hz_eq⟩ := intermediate_value_Icc' (by norm_num : (8 / 3 : ℝ) ≤ 11 / 4)
+    ((continuous_iter continuous_chamberlandF 3).sub continuous_id).continuousOn
+    (⟨by linarith, by linarith⟩ :
+      (0 : ℝ) ∈ Set.Icc (chamberlandF^[3] (11 / 4) - 11 / 4) (chamberlandF^[3] (8 / 3) - 8 / 3))
+  have hz_fix3 : chamberlandF^[3] z = z := by
+    simp only [Pi.sub_apply, Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq] at hz_eq ⊢
+    linarith
+  have hz_ioo_83_114 : z ∈ Set.Ioo (8 / 3 : ℝ) (11 / 4) :=
+    ⟨lt_of_le_of_ne hz_icc.1 (fun h => by rw [← h] at hz_fix3; linarith),
+     lt_of_le_of_ne hz_icc.2 (fun h => by rw [h] at hz_fix3; linarith)⟩
+  have hz_mem : z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) :=
+    ⟨lt_trans hmu3_lt_83 hz_ioo_83_114.1, lt_trans hz_ioo_83_114.2 (by linarith [hmu5_gt_442])⟩
+  have hfz_gt_8924 : (89 / 24 : ℝ) < chamberlandF z := by
+    rw [← hf83_eq]
+    exact hmono_23 ⟨by norm_num, by norm_num⟩
+      ⟨by linarith [hz_ioo_83_114.1], by linarith [hz_ioo_83_114.2]⟩ hz_ioo_83_114.1
+  have hfz_lt_416 : chamberlandF z < 4.16 := by
+    have hlt := hmono_23 ⟨by linarith [hz_ioo_83_114.1], by linarith [hz_ioo_83_114.2]⟩
+      ⟨by norm_num, by norm_num⟩ hz_ioo_83_114.2
+    linarith [hf114_bounds.2]
+  have hfz_mem : chamberlandF z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) :=
+    ⟨lt_trans mu3_bounds.2 (by linarith [hfz_gt_8924]), lt_trans hfz_lt_416 (by linarith [hmu5_gt_442])⟩
+  have hf2z_gt_mu3 : chamberlandMu 3 < chamberlandF^[2] z := by
+    by_contra hle
+    push Not at hle
+    have h0 : 0 ≤ chamberlandF^[2] z := by
+      have h1 := chamberlandF_ge_half (by linarith [mu3_bounds.1, hfz_mem.1] : 0 ≤ chamberlandF z)
+      rw [show chamberlandF^[2] z = chamberlandF (chamberlandF z) by rfl]
+      linarith [mu3_bounds.1, hfz_mem.1]
+    have hle_mu3_next : chamberlandF (chamberlandF^[2] z) ≤ chamberlandMu 3 := by
+      by_cases hmu1 : chamberlandF^[2] z ≤ chamberlandMu 1
+      · exact (chamberland_theorem_3_1.1 ⟨h0, hmu1⟩).2.trans (chamberlandMu_strictMono (by decide : 1 < 3)).le
+      · exact (chamberlandF_mapsTo_I2 ⟨(not_le.mp hmu1).le, hle⟩).2
+    have hz_eq3 : chamberlandF (chamberlandF^[2] z) = z := by
+      rw [← Function.iterate_succ_apply' chamberlandF 2 z, hz_fix3]
+    linarith [hz_mem.1]
+  have hf2z_lt_mu5 : chamberlandF^[2] z < chamberlandMu 5 := by
+    have hcos_nn : 0 ≤ Real.cos (Real.pi * chamberlandF z) := by
+      have heq : Real.cos (Real.pi * chamberlandF z) =
+          Real.cos (Real.pi * (chamberlandF z - 4)) := by
+        rw [show Real.pi * chamberlandF z =
+            Real.pi * (chamberlandF z - 4) + (2 : ℕ) * (2 * Real.pi) by ring,
+          cos_add_nat_two_pi]
+      rw [heq]
+      exact Real.cos_nonneg_of_mem_Icc
+        ⟨by nlinarith [hfz_gt_8924, Real.pi_pos], by nlinarith [hfz_lt_416, Real.pi_pos]⟩
+    have hle_add : chamberlandF (chamberlandF z) ≤ chamberlandF z + 1 / 4 := by
+      rw [chamberlandF_eq]
+      have h2p : 0 ≤ (2 * chamberlandF z + 1) / 4 := by linarith [hfz_gt_8924]
+      nlinarith [mul_nonneg h2p hcos_nn]
+    rw [show chamberlandF^[2] z = chamberlandF (chamberlandF z) by rfl]
+    linarith [hle_add, hfz_lt_416, hmu5_gt_442]
+  have hfz_ne : chamberlandF z ≠ z := by linarith [hz_ioo_83_114.2, hfz_gt_8924]
+  have hf2z_ne : chamberlandF^[2] z ≠ z := by
+    intro h
+    have : chamberlandF z = z := by
+      calc
+        chamberlandF z = chamberlandF (chamberlandF^[2] z) := by rw [h]
+        _ = chamberlandF^[3] z := by rw [← Function.iterate_succ_apply' chamberlandF 2 z]
+        _ = z := hz_fix3
+    exact hfz_ne this
+  exact ⟨z, hz_mem, hfz_mem, ⟨hf2z_gt_mu3, hf2z_lt_mu5⟩, hz_fix3, hfz_ne, hf2z_ne⟩
 
 /-- **Chamberland (1996) Theorem 4.2 (p. 12):**
-`chamberlandF` admits a genuine period-`3` orbit inside `(μ₃, μ₅)` and `U_f^0` is uncountable. -/
+`chamberlandF` admits a genuine period-`3` orbit `{z, f(z), f²(z)} ⊂ (μ₃, μ₅)` and `U_f^0` is
+uncountable. -/
 theorem chamberland_theorem_4_2 :
     (∃ z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5),
-      chamberlandF^[3] z = z ∧ chamberlandF z ≠ z) ∧
+      chamberlandF z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) ∧
+      chamberlandF^[2] z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5) ∧
+      chamberlandF^[3] z = z ∧ chamberlandF z ≠ z ∧ chamberlandF^[2] z ≠ z) ∧
     ¬ chamberlandUf0.Countable := by
   have hmu3_lt3 : chamberlandMu 3 < 3 := (chamberlandMu_spec 3 (by decide)).1.2
-  have h4_lt_mu5 : (4 : ℝ) < chamberlandMu 5 := by
-    have := (chamberlandMu_spec 5 (by decide)).1.1; norm_num at this; exact this
+  refine ⟨exists_three_cycle_in_mu3_mu5, ?_⟩
   have hf3 : chamberlandF 3 = 5 := by simpa [shortcutStep] using chamberlandF_nat 3
   have hf4 : chamberlandF 4 = 2 := by simpa [shortcutStep] using chamberlandF_nat 4
   have hf5 : chamberlandF 5 = 8 := by simpa [shortcutStep] using chamberlandF_nat 5
-  have hf8 : chamberlandF 8 = 4 := by simpa [shortcutStep] using chamberlandF_nat 8
-  have h3cycle : ∃ z ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 5),
-      chamberlandF^[3] z = z ∧ chamberlandF z ≠ z := by
-    obtain ⟨w, hw_icc, hw_eq⟩ := ivt_preimage_Icc continuous_chamberlandF (by norm_num : (3 : ℝ) ≤ 4)
-      (by norm_num : (4 : ℝ) ≤ 4) (Or.inr ⟨by linarith, by linarith⟩) ⟨le_rfl, le_rfl⟩
-    have hmu3_fix : chamberlandF (chamberlandMu 3) = chamberlandMu 3 :=
-      (chamberlandMu_spec 3 (by decide)).2
-    obtain ⟨x₀, hx0_icc, hx0_eq⟩ := ivt_preimage_Icc continuous_chamberlandF hmu3_lt3.le
-      (by linarith [hw_icc.1] : w ≤ w)
-      (Or.inl ⟨by linarith [hmu3_fix, hw_icc.1], by linarith [hw_icc.2]⟩) ⟨le_rfl, le_rfl⟩
-    have hf3_x0 : chamberlandF^[3] x₀ = 2 := by
-      simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
-      rw [hx0_eq, hw_eq, hf4]
-    have hf3_3 : chamberlandF^[3] 3 = 4 := by
-      simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
-      rw [hf3, hf5, hf8]
-    have hx0_lt3 : x₀ < 3 := lt_of_le_of_ne hx0_icc.2 (fun h => by rw [h] at hx0_eq; linarith [hw_icc.2])
-    obtain ⟨z, hz_icc, hz_eq⟩ := intermediate_value_Icc hx0_lt3.le
-      ((continuous_iter continuous_chamberlandF 3).sub continuous_id).continuousOn
-      (⟨by linarith [mu3_bounds.1, hx0_icc.1], by linarith⟩ :
-        (0 : ℝ) ∈ Set.Icc (chamberlandF^[3] x₀ - x₀) (chamberlandF^[3] 3 - 3))
-    have hz_fix3 : chamberlandF^[3] z = z := by
-      simp only [Pi.sub_apply, Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq] at hz_eq ⊢
-      linarith
-    have hz_gt_mu3 : chamberlandMu 3 < z := lt_of_le_of_ne (hx0_icc.1.trans hz_icc.1) fun h => by
-      have hx0_eq_mu : x₀ = chamberlandMu 3 := by linarith [hx0_icc.1, hz_icc.1]
-      rw [hx0_eq_mu, hmu3_fix] at hx0_eq
-      linarith [hw_icc.1, mu3_bounds.2]
-    have hz_lt_3 : z < 3 := lt_of_le_of_ne hz_icc.2 fun h => by rw [h, hf3_3] at hz_fix3; linarith
-    have hz_ne_fix : chamberlandF z ≠ z := by
-      intro hf
-      obtain ⟨m, rfl⟩ := chamberlandMu_exhaustive (by linarith [mu3_bounds.1]) hf
-      rcases le_or_gt m 3 with h | h
-      · linarith [chamberlandMu_strictMono.monotone h]
-      · have := (chamberlandMu_spec m (by omega)).1.1
-        have : (4 : ℝ) ≤ m := by exact_mod_cast h
-        linarith
-    exact ⟨z, ⟨hz_gt_mu3, hz_lt_3.trans (by linarith [h4_lt_mu5])⟩, hz_fix3, hz_ne_fix⟩
-  refine ⟨h3cycle, ?_⟩
   obtain ⟨z₀, hz0_icc, hz0_eq⟩ := intermediate_value_Icc' (by norm_num : (3 : ℝ) ≤ 4)
     continuous_chamberlandF.continuousOn (⟨by linarith, by linarith⟩ :
       (3 : ℝ) ∈ Set.Icc (chamberlandF 4) (chamberlandF 3))
@@ -2174,8 +3348,8 @@ theorem chamberland_theorem_4_2 :
       exact Set.Icc_subset_Icc (by linarith [h4_lt_w0]) le_rfl]
   have hK_cov : ∀ b, Set.Icc 3 5 ⊆ chamberlandF '' K b := fun b => by
     cases b
-    · exact ivt_preimage_Icc continuous_chamberlandF hz0_icc.1 (by norm_num) (Or.inr ⟨by linarith, by linarith⟩)
-    · exact ivt_preimage_Icc continuous_chamberlandF hw0_icc.2 (by norm_num) (Or.inl ⟨by linarith, by linarith⟩)
+    · exact ivt_preimage_Icc continuous_chamberlandF.continuousOn hz0_icc.1 (by norm_num) (Or.inr ⟨by linarith, by linarith⟩)
+    · exact ivt_preimage_Icc continuous_chamberlandF.continuousOn hw0_icc.2 (by norm_num) (Or.inl ⟨by linarith, by linarith⟩)
   have hK_compact : ∀ b, IsCompact (K b) := fun b => by cases b <;> exact isCompact_Icc
   have hK_closed : ∀ b, IsClosed (K b) := fun b => by cases b <;> exact isClosed_Icc
   have horb_seq : ∀ s : ℕ → Bool, ∃ x ∈ Set.Icc (3 : ℝ) 5, ∀ n : ℕ, chamberlandF^[n] x ∈ K (s n) := by
@@ -2306,7 +3480,10 @@ theorem chamberland_theorem_4_2 :
       have hzK := hj_in_K0 j
       rw [Real.dist_eq, abs_of_nonneg (by linarith [hxK.1, hzK.2, hz0_lt4, h4_lt_w0])] at hdist_lt
       linarith [hxK.1, hzK.2]
-    exact ⟨x, ⟨hx_ge_mu3 0, hx_ge_mu3, hx_bdd, hx_not_att⟩, hx_orb⟩
+    have hx_not_Sf : x ∉ chamberlandSf := by
+      rintro ⟨_, p, z, ⟨hp, _, hfix, _⟩, hconv⟩
+      exact hx_not_att ⟨p, z, hp, hfix, hconv⟩
+    exact ⟨x, ⟨⟨⟨hx_ge_mu3 0, hx_ge_mu3⟩, hx_not_Sf⟩, hx_bdd⟩, hx_orb⟩
   choose embed hembed_mem hembed_orb using hcode_mem
   intro hcount
   have hinj : Function.Injective embed := by
@@ -2356,11 +3533,12 @@ theorem chamberland_theorem_4_2 :
   exact Function.cantor_injective (fun S => f_nat (equiv S)) (hf_inj.comp equiv.injective)
 
 /-- **Chamberland (1996) Theorem 4.3 (p. 13):**
-For every `ε > 0`, the forward orbits of points in `(μ₃, μ₃ + ε)` cover all of `(1, ∞)`. -/
+For every `ε > 0`, the positive forward orbits `Orb(x) = {f^k(x) | k ≥ 1}` of points in
+`(μ₃, μ₃ + ε)` cover all of `(1, ∞)`. -/
 theorem chamberland_theorem_4_3 (ε : ℝ) (hε : 0 < ε) :
     Set.Ioi (1 : ℝ) ⊆
       ⋃ x ∈ Set.Ioo (chamberlandMu 3) (chamberlandMu 3 + ε),
-        Set.range (fun k : ℕ => chamberlandF^[k] x) := by
+        {y : ℝ | ∃ k : ℕ, 1 ≤ k ∧ chamberlandF^[k] x = y} := by
   have hmu3_lt3 : chamberlandMu 3 < 3 := (chamberlandMu_spec 3 (by decide)).1.2
   have hmu3_fix : chamberlandF (chamberlandMu 3) = chamberlandMu 3 :=
     (chamberlandMu_spec 3 (by decide)).2
@@ -2500,7 +3678,7 @@ theorem chamberland_theorem_4_3 (ε : ℝ) (hε : 0 < ε) :
     obtain ⟨u, hu_mem, hu_eq⟩ := hstep_35 hv_icc
     obtain ⟨x, hx_mem, hx_eq⟩ := hcov_base hu_mem
     refine Set.mem_iUnion.mpr ⟨x, Set.mem_iUnion.mpr ⟨⟨hx_mem.1, hx_mem.2.trans_lt hx0_lt_eps⟩, ?_⟩⟩
-    exact ⟨k₁ + 3, by
+    exact ⟨k₁ + 3, by omega, by
       dsimp only at hx_eq hv_eq ⊢
       rw [show k₁ + 3 = 2 + (1 + k₁) by omega, Function.iterate_add_apply,
         Function.iterate_add_apply, Function.iterate_one, hx_eq, hu_eq, hv_eq]⟩
@@ -2514,12 +3692,14 @@ theorem chamberland_theorem_4_3 (ε : ℝ) (hε : 0 < ε) :
     obtain ⟨u, hu_mem, hu_eq⟩ := hstep_35 hw_icc
     obtain ⟨x, hx_mem, hx_eq⟩ := hcov_base hu_mem
     refine Set.mem_iUnion.mpr ⟨x, Set.mem_iUnion.mpr ⟨⟨hx_mem.1, hx_mem.2.trans_lt hx0_lt_eps⟩, ?_⟩⟩
-    exact ⟨k₁ + 1 + m, by
+    exact ⟨k₁ + 1 + m, by omega, by
       dsimp only at hx_eq hw_eq ⊢
       rw [show k₁ + 1 + m = m + (1 + k₁) by omega, Function.iterate_add_apply,
         Function.iterate_add_apply, Function.iterate_one, hx_eq, hu_eq, hw_eq]⟩
 
-private lemma chamberlandF_interval_climb (g : ℝ → ℝ) (hg : Continuous g)
+private lemma chamberlandF_interval_climb (g : ℝ → ℝ)
+    (hg : ContinuousOn g (Set.Ici (0 : ℝ)))
+    (hg_maps : Set.MapsTo g (Set.Ici (0 : ℝ)) (Set.Ici (0 : ℝ)))
     (hstep : ∀ k : ℕ, g ((2 * k + 5 : ℕ) : ℝ) = ((3 * k + 8 : ℕ) : ℝ) ∧
       g ((2 * k + 6 : ℕ) : ℝ) = ((k + 3 : ℕ) : ℝ)) :
     ∃ x ∈ Set.Icc (5 : ℝ) 6,
@@ -2530,26 +3710,34 @@ private lemma chamberlandF_interval_climb (g : ℝ → ℝ) (hg : Continuous g)
     intro k y hy
     have hle : ((2 * k + 5 : ℕ) : ℝ) ≤ ((2 * k + 6 : ℕ) : ℝ) := by
       exact_mod_cast (by omega : 2 * k + 5 ≤ 2 * k + 6)
+    have hsub : Set.Icc ((2 * k + 5 : ℕ) : ℝ) ((2 * k + 6 : ℕ) : ℝ) ⊆ Set.Ici (0 : ℝ) :=
+      fun _ hz => le_trans (by positivity) hz.1
     have hgk5 : g ((2 * k + 5 : ℕ) : ℝ) ≥ ((2 * (k + 1) + 6 : ℕ) : ℝ) := by
       rw [(hstep k).1]; exact_mod_cast (by omega : 2 * (k + 1) + 6 ≤ 3 * k + 8)
     have hgk6 : g ((2 * k + 6 : ℕ) : ℝ) ≤ ((2 * (k + 1) + 5 : ℕ) : ℝ) := by
       rw [(hstep k).2]; exact_mod_cast (by omega : k + 3 ≤ 2 * (k + 1) + 5)
-    exact ivt_preimage_Icc hg hle
+    exact ivt_preimage_Icc (hg.mono hsub) hle
       (by exact_mod_cast (by omega : 2 * (k + 1) + 5 ≤ 2 * (k + 1) + 6))
       (Or.inr ⟨hgk6, hgk5⟩) hy
   let J : ℕ → Set ℝ := fun m =>
-    ⋂ j ≤ m, (fun x => g^[j] x) ⁻¹' Set.Icc ((2 * j + 5 : ℕ) : ℝ) ((2 * j + 6 : ℕ) : ℝ)
+    ⋂ j ≤ m, Set.Ici (0 : ℝ) ∩
+      (fun x => g^[j] x) ⁻¹' Set.Icc ((2 * j + 5 : ℕ) : ℝ) ((2 * j + 6 : ℕ) : ℝ)
   have hJ_anti : ∀ m, J (m + 1) ⊆ J m := fun m x hx => by
     simp only [J, Set.mem_iInter] at hx ⊢; exact fun j hj => hx j (Nat.le_succ_of_le hj)
   have hJ_closed : ∀ m, IsClosed (J m) := fun m =>
     isClosed_iInter fun j => isClosed_iInter fun _ =>
-      isClosed_Icc.preimage (continuous_iter hg j)
+      (continuousOn_iter hg hg_maps j).preimage_isClosed_of_isClosed isClosed_Ici isClosed_Icc
   have hJ_compact0 : IsCompact (J 0) := by
-    have : J 0 = Set.Icc (5 : ℝ) 6 := by ext x; simp [J]
+    have : J 0 = Set.Icc (5 : ℝ) 6 := by
+      ext x
+      simp only [J, Nat.le_zero, Set.iInter_iInter_eq_left, Set.mem_inter_iff, Set.mem_Ici,
+        Set.mem_preimage, Function.iterate_zero, id_eq, Nat.mul_zero, Nat.zero_add, Nat.cast_ofNat,
+        Set.mem_Icc, and_iff_right_iff_imp]
+      intro hx; linarith [hx.1]
     rw [this]; exact isCompact_Icc
   have hJ_ne : ∀ m : ℕ, (J m).Nonempty := by
     have aux : ∀ r s : ℕ,
-        (⋂ j ≤ r, (fun x => g^[j] x) ⁻¹'
+        (⋂ j ≤ r, Set.Ici (0 : ℝ) ∩ (fun x => g^[j] x) ⁻¹'
           Set.Icc ((2 * (s + j) + 5 : ℕ) : ℝ) ((2 * (s + j) + 6 : ℕ) : ℝ)).Nonempty := by
       intro r
       induction r with
@@ -2557,26 +3745,29 @@ private lemma chamberlandF_interval_climb (g : ℝ → ℝ) (hg : Continuous g)
         intro s
         refine ⟨((2 * s + 5 : ℕ) : ℝ), Set.mem_iInter₂.mpr fun j hj => ?_⟩
         obtain rfl : j = 0 := by omega
-        simp only [Set.mem_preimage, Function.iterate_zero, id_eq, Nat.add_zero]
-        exact ⟨le_rfl, by exact_mod_cast (by omega : 2 * s + 5 ≤ 2 * s + 6)⟩
+        simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_preimage, Function.iterate_zero, id_eq,
+          Nat.add_zero]
+        exact ⟨by positivity, le_rfl, by exact_mod_cast (by omega : 2 * s + 5 ≤ 2 * s + 6)⟩
       | succ r ih =>
         intro s
         obtain ⟨y, hy⟩ := ih (s + 1)
         have hy0 : y ∈ Set.Icc ((2 * (s + 1) + 5 : ℕ) : ℝ) ((2 * (s + 1) + 6 : ℕ) : ℝ) := by
-          simpa using Set.mem_iInter₂.mp hy 0 (Nat.zero_le r)
+          simpa using (Set.mem_iInter₂.mp hy 0 (Nat.zero_le r)).2
         obtain ⟨x, hx_icc, hx_eq⟩ := hcover s hy0
         refine ⟨x, Set.mem_iInter₂.mpr fun j hj => ?_⟩
+        have hx0 : (0 : ℝ) ≤ x := le_trans (by positivity) hx_icc.1
         cases j with
-        | zero => simpa using hx_icc
+        | zero => simpa using And.intro hx0 hx_icc
         | succ j =>
+          refine ⟨hx0, ?_⟩
           rw [Set.mem_preimage, Function.iterate_succ_apply, hx_eq]
-          have hj' := Set.mem_iInter₂.mp hy j (Nat.le_of_succ_le_succ hj)
+          have hj' := (Set.mem_iInter₂.mp hy j (Nat.le_of_succ_le_succ hj)).2
           rwa [show s + 1 + j = s + (j + 1) by omega] at hj'
     intro m; simpa [J] using aux m 0
   obtain ⟨x, hx⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed J
     hJ_anti hJ_ne hJ_compact0 hJ_closed
   have hx_mem : ∀ k : ℕ, g^[k] x ∈ Set.Icc ((2 * k + 5 : ℕ) : ℝ) ((2 * k + 6 : ℕ) : ℝ) := fun k =>
-    Set.mem_iInter₂.mp (Set.mem_iInter.mp hx k) k le_rfl
+    (Set.mem_iInter₂.mp (Set.mem_iInter.mp hx k) k le_rfl).2
   exact ⟨x, by simpa using hx_mem 0, hx_mem⟩
 
 /-- **Chamberland (1996) Theorem 4.4 (p. 13):**
@@ -2600,7 +3791,8 @@ theorem chamberland_theorem_4_4 :
         have hpar : (2 * k + 6) % 2 = 0 := by omega
         simp [hpar]; omega
       rw [chamberlandF_nat, hs]
-  obtain ⟨x, _, hx_orb⟩ := chamberlandF_interval_climb chamberlandF continuous_chamberlandF hstep
+  obtain ⟨x, _, hx_orb⟩ := chamberlandF_interval_climb chamberlandF
+    continuous_chamberlandF.continuousOn chamberlandF_mapsTo_nonneg hstep
   have hmu3_lt5 : chamberlandMu 3 < 5 := lt_trans (chamberlandMu_spec 3 (by decide)).1.2 (by norm_num)
   have hx_ge_mu3 : ∀ k : ℕ, chamberlandMu 3 ≤ chamberlandF^[k] x := fun k =>
     le_trans hmu3_lt5.le (le_trans (by exact_mod_cast (by omega : 5 ≤ 2 * k + 5)) (hx_orb k).1)
@@ -2614,36 +3806,60 @@ theorem chamberland_theorem_4_4 :
     have h1 : B ≤ (k : ℝ) := le_trans (Nat.le_ceil B) (by exact_mod_cast hk)
     have h2 : (k : ℝ) ≤ ((2 * k + 5 : ℕ) : ℝ) := by exact_mod_cast (by omega : k ≤ 2 * k + 5)
     exact le_trans (le_trans h1 h2) (hx_orb k).1
-  refine ⟨⟨x, ⟨hx_ge_mu3 0, hx_ge_mu3, htend⟩, hstrict, htend⟩, ?_⟩
+  have hnot_bdd : ¬ BddAbove (Set.range fun k : ℕ => chamberlandF^[k] x) := by
+    rintro ⟨B, hB⟩
+    obtain ⟨k, hk⟩ := (tendsto_atTop_atTop.mp htend) (B + 1)
+    linarith [hk k le_rfl, hB ⟨k, rfl⟩]
+  refine ⟨⟨x, ⟨⟨hx_ge_mu3 0, hx_ge_mu3⟩, hnot_bdd⟩, hstrict, htend⟩, ?_⟩
   have hfwd_mem : ∀ n : ℕ, chamberlandF^[n] x ∈ chamberlandUfInf := fun n => by
-    refine ⟨hx_ge_mu3 n, fun k => by rw [← Function.iterate_add_apply]; exact hx_ge_mu3 (k + n), ?_⟩
-    have hev : (fun k => chamberlandF^[k] (chamberlandF^[n] x)) = (fun k => chamberlandF^[k + n] x) := by
-      ext k; rw [← Function.iterate_add_apply]
-    rw [hev]; exact htend.comp (tendsto_add_atTop_nat n)
+    refine ⟨⟨hx_ge_mu3 n, fun k => by rw [← Function.iterate_add_apply]; exact hx_ge_mu3 (k + n)⟩, ?_⟩
+    rintro ⟨B, hB⟩
+    obtain ⟨k, hk⟩ := (tendsto_atTop_atTop.mp (htend.comp (tendsto_add_atTop_nat n))) (B + 1)
+    have hk_le : chamberlandF^[k] (chamberlandF^[n] x) ≤ B := hB ⟨k, rfl⟩
+    have hk_eq : chamberlandF^[k] (chamberlandF^[n] x) = chamberlandF^[k + n] x := by
+      rw [← Function.iterate_add_apply]
+    have hk_gt : B + 1 ≤ chamberlandF^[k + n] x := by
+      simpa [Function.comp] using hk k le_rfl
+    linarith [hk_le, hk_eq, hk_gt]
   exact Set.infinite_of_injective_forall_mem (fun a b h => hstrict.injective h) hfwd_mem
 
 /-- **Chamberland (1996) Theorem 6.1 (p. 16):**
-Every continuous function `g : ℝ → ℝ` preserving `(0, ∞)` and interpolating `shortcutStep` on `ℤ⁺`
-necessarily exhibits:
-1. a period-`3` orbit `z ∈ (M, 3)` (`M = max {x ≤ 3 | g x = x} ∈ (2, 3)`),
-2. a homoclinic point `y ∈ (M, 3)` (`y ≠ M`, `g^[3] y = M`), and
+Every function `g : ℝ → ℝ` continuous on `ℝ⁺ = [0, ∞)`, preserving `[0, ∞)`, and interpolating
+`shortcutStep` on `ℤ⁺` necessarily exhibits:
+1. a minimal period-`3` orbit `z ∈ (2, 3)` (`g^[3] z = z`, `g z ≠ z`, `g^[2] z ≠ z`),
+2. a bi-infinite homoclinic orbit at `y ∈ (M, 3)` (`M = sSup {x ∈ [2, 3] | g x = x}`,
+   `g^[3] y = M`, and backward preimages `y_back k ∈ (M, 3)` with `g (y_back (k+1)) = y_back k`
+   and `y_back k → M`), and
 3. a monotonically increasing divergent trajectory in `(0, ∞)`. -/
-theorem chamberland_theorem_6_1 (g : ℝ → ℝ) (hg_cont : Continuous g)
-    (_hg_pos : Set.MapsTo g (Set.Ioi (0 : ℝ)) (Set.Ioi (0 : ℝ)))
+theorem chamberland_theorem_6_1 (g : ℝ → ℝ)
+    (hg_cont : ContinuousOn g (Set.Ici (0 : ℝ)))
+    (hg_maps : Set.MapsTo g (Set.Ici (0 : ℝ)) (Set.Ici (0 : ℝ)))
     (hg_int : ∀ n : ℕ, 1 ≤ n → g n = (shortcutStep n : ℝ)) :
-    (∃ z ∈ Set.Ioo (2 : ℝ) 3, g^[3] z = z ∧ g z ≠ z) ∧
-    (∃ M ∈ Set.Ioo (2 : ℝ) 3, g M = M ∧ ∃ y ∈ Set.Ioo M 3, g^[3] y = M ∧ y ≠ M) ∧
+    (∃ z ∈ Set.Ioo (2 : ℝ) 3, g^[3] z = z ∧ g z ≠ z ∧ g^[2] z ≠ z) ∧
+    (let M := sSup {x ∈ Set.Icc (2 : ℝ) 3 | g x = x}
+     M ∈ Set.Ioo (2 : ℝ) 3 ∧ g M = M ∧
+     ∃ y ∈ Set.Ioo M 3, g^[3] y = M ∧ y ≠ M ∧
+       ∃ y_back : ℕ → ℝ, y_back 0 = y ∧
+         (∀ k : ℕ, y_back k ∈ Set.Ioo M 3 ∧ g (y_back (k + 1)) = y_back k) ∧
+         Tendsto y_back atTop (nhds M)) ∧
     (∃ x > (0 : ℝ), StrictMono (fun k : ℕ => g^[k] x) ∧ Tendsto (fun k : ℕ => g^[k] x) atTop atTop) := by
   have hg2 : g 2 = 1 := by simpa [shortcutStep] using hg_int 2 (by decide)
   have hg3 : g 3 = 5 := by simpa [shortcutStep] using hg_int 3 (by decide)
   have hg4 : g 4 = 2 := by simpa [shortcutStep] using hg_int 4 (by decide)
+  have hIcc23_sub : Set.Icc (2 : ℝ) 3 ⊆ Set.Ici (0 : ℝ) := fun _ hx =>
+    Set.mem_Ici.mpr (le_trans (by norm_num) hx.1)
   let S : Set ℝ := {x ∈ Set.Icc (2 : ℝ) 3 | g x = x}
   have hS_ne : S.Nonempty := by
     obtain ⟨m₀, hm0_icc, hm0_eq⟩ := intermediate_value_Icc (by norm_num : (2 : ℝ) ≤ 3)
-      (hg_cont.sub continuous_id).continuousOn (⟨by linarith, by linarith⟩ :
+      ((hg_cont.mono hIcc23_sub).sub continuousOn_id) (⟨by linarith, by linarith⟩ :
         (0 : ℝ) ∈ Set.Icc (g 2 - 2) (g 3 - 3))
     exact ⟨m₀, hm0_icc, by dsimp at hm0_eq; linarith⟩
-  have hS_closed : IsClosed S := isClosed_Icc.inter (isClosed_eq hg_cont continuous_id)
+  have hS_closed : IsClosed S := by
+    have hS_eq : S = Set.Icc (2 : ℝ) 3 ∩ (fun x => g x - x) ⁻¹' {0} := by
+      ext x; simp [S, sub_eq_zero]
+    rw [hS_eq]
+    exact ((hg_cont.mono hIcc23_sub).sub continuousOn_id).preimage_isClosed_of_isClosed
+      isClosed_Icc isClosed_singleton
   have hS_bdd : BddAbove S := ⟨3, fun _ hx => hx.1.2⟩
   set M : ℝ := sSup S
   have hM_mem : M ∈ S := hS_closed.csSup_mem hS_ne hS_bdd
@@ -2657,20 +3873,28 @@ theorem chamberland_theorem_6_1 (g : ℝ → ℝ) (hg_cont : Continuous g)
     by_contra hle
     push Not at hle
     have hlt : g x < x := lt_of_le_of_ne hle hne
-    obtain ⟨w, hw_icc, hw_eq⟩ := intermediate_value_Icc hx.2 (hg_cont.sub continuous_id).continuousOn
+    have hsub_x3 : Set.Icc x 3 ⊆ Set.Ici (0 : ℝ) :=
+      fun _ hz => Set.mem_Ici.mpr (by linarith [hM_gt2, hx.1, hz.1])
+    obtain ⟨w, hw_icc, hw_eq⟩ := intermediate_value_Icc hx.2
+      ((hg_cont.mono hsub_x3).sub continuousOn_id)
       (⟨by linarith, by linarith⟩ : (0 : ℝ) ∈ Set.Icc (g x - x) (g 3 - 3))
     have hw_le_M : w ≤ M := le_csSup hS_bdd
       (⟨⟨le_trans hM_gt2.le (hx.1.le.trans hw_icc.1), hw_icc.2⟩, by dsimp at hw_eq; linarith⟩ : w ∈ S)
     linarith [hx.1, hw_icc.1]
-  obtain ⟨a, ha_icc, ha_eq⟩ := intermediate_value_Icc hM_lt3.le hg_cont.continuousOn
+  have hsub_M3 : Set.Icc M 3 ⊆ Set.Ici (0 : ℝ) :=
+    fun _ hz => Set.mem_Ici.mpr (by linarith [hM_gt2, hz.1])
+  obtain ⟨a, ha_icc, ha_eq⟩ := intermediate_value_Icc hM_lt3.le (hg_cont.mono hsub_M3)
     (⟨by linarith [hM_fix, hM_lt3], by linarith⟩ : (4 : ℝ) ∈ Set.Icc (g M) (g 3))
   have ha_gt_M : M < a := lt_of_le_of_ne ha_icc.1 (fun h => by rw [← h, hM_fix] at ha_eq; linarith)
   have ha_lt_3 : a < 3 := lt_of_le_of_ne ha_icc.2 (fun h => by rw [h, hg3] at ha_eq; linarith)
   have hg3_a : g^[3] a = 1 := by
     simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]
     rw [ha_eq, hg4, hg2]
+  have hcontAt_pos : ∀ t : ℝ, 0 < t → ContinuousAt g t := fun t ht =>
+    (hg_cont.continuousWithinAt (Set.mem_Ici.mpr ht.le)).continuousAt
+      (mem_nhds_iff.mpr ⟨Set.Ioi 0, Set.Ioi_subset_Ici_self, isOpen_Ioi, ht⟩)
   have htend_g1 : Tendsto g (nhds M) (nhds M) := by
-    simpa [hM_fix] using (hg_cont.continuousAt (x := M)).tendsto
+    simpa [hM_fix] using (hcontAt_pos M (by linarith)).tendsto
   have htend_g2 : Tendsto (fun t => g (g t)) (nhds M) (nhds M) :=
     htend_g1.comp htend_g1
   obtain ⟨r, hr_pos, hr_ball⟩ := Metric.eventually_nhds_iff.mp
@@ -2687,20 +3911,70 @@ theorem chamberland_theorem_6_1 (g : ℝ → ℝ) (hg_cont : Continuous g)
   have hg3_b : b < g^[3] b := by
     have h3 := hgt_id_M (g (g b)) ⟨lt_trans (lt_trans hb_gt_M hgb_gt) hggb_gt, hgb_bounds.2.le⟩
     simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq]; linarith
-  have hg3_cont := continuous_iter hg_cont 3
+  have hg3_cont := continuousOn_iter hg_cont hg_maps 3
+  have hsub_ba : Set.Icc b a ⊆ Set.Ici (0 : ℝ) :=
+    fun _ hz => Set.mem_Ici.mpr (by linarith [hM_gt2, hb_gt_M, hz.1])
   obtain ⟨z, hz_icc, hz_fix3⟩ := intermediate_value_Icc' hb_lt_a.le
-    (hg3_cont.sub continuous_id).continuousOn
+    ((hg3_cont.mono hsub_ba).sub continuousOn_id)
     (⟨by linarith [ha_gt_M, hM_gt2], by linarith⟩ : (0 : ℝ) ∈ Set.Icc (g^[3] a - a) (g^[3] b - b))
   have hz_fix3' : g^[3] z = z := by
     simp only [Pi.sub_apply, Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq] at hz_fix3 ⊢
     linarith
   have hz_ioo23 : z ∈ Set.Ioo (2 : ℝ) 3 :=
     ⟨by linarith [hM_gt2, hb_gt_M, hz_icc.1], by linarith [ha_lt_3, hz_icc.2]⟩
-  obtain ⟨y, hy_icc, hy_eq⟩ := intermediate_value_Icc' hb_lt_a.le hg3_cont.continuousOn
+  have hz_ne1 : g z ≠ z :=
+    (hgt_id_M z ⟨lt_of_lt_of_le hb_gt_M hz_icc.1, hz_ioo23.2.le⟩).ne'
+  have hz_ne2 : g^[2] z ≠ z := by
+    intro h
+    have : g z = z := by
+      calc
+        g z = g (g^[2] z) := by rw [h]
+        _ = g^[3] z := by rw [← Function.iterate_succ_apply' g 2 z]
+        _ = z := hz_fix3'
+    exact hz_ne1 this
+  obtain ⟨y, hy_icc, hy_eq⟩ := intermediate_value_Icc' hb_lt_a.le (hg3_cont.mono hsub_ba)
     (⟨by linarith [hM_lt3, ha_gt_M, hM_gt2], by linarith [hb_gt_M]⟩ :
       M ∈ Set.Icc (g^[3] a) (g^[3] b))
   have hy_gt_M : M < y := lt_of_lt_of_le hb_gt_M hy_icc.1
   have hy_lt_3 : y < 3 := lt_of_le_of_lt hy_icc.2 ha_lt_3
+  have hback_step : ∀ w ∈ Set.Ioo M 3, ∃ w' ∈ Set.Ioo M w, g w' = w := by
+    intro w hw
+    have hw_gt := hgt_id_M w ⟨hw.1, hw.2.le⟩
+    have hsub_Mw : Set.Icc M w ⊆ Set.Ici (0 : ℝ) :=
+      fun _ hz => Set.mem_Ici.mpr (by linarith [hM_gt2, hz.1])
+    obtain ⟨w', hw'_icc, hw'_eq⟩ := intermediate_value_Icc hw.1.le (hg_cont.mono hsub_Mw)
+      (⟨by linarith [hM_fix, hw.1], hw_gt.le⟩ : w ∈ Set.Icc (g M) (g w))
+    exact ⟨w', ⟨lt_of_le_of_ne hw'_icc.1 (fun h => by rw [← h, hM_fix] at hw'_eq; linarith [hw.1]),
+      lt_of_le_of_ne hw'_icc.2 (fun h => by rw [h] at hw'_eq; linarith [hw_gt])⟩, hw'_eq⟩
+  let step_sub : {w : ℝ // w ∈ Set.Ioo M 3} → {w' : ℝ // w' ∈ Set.Ioo M 3} := fun ⟨w, hw⟩ =>
+    let h := Classical.choose_spec (hback_step w hw)
+    ⟨Classical.choose (hback_step w hw), ⟨h.1.1, h.1.2.trans hw.2⟩⟩
+  let y_seq : ℕ → {w : ℝ // w ∈ Set.Ioo M 3} :=
+    Nat.rec ⟨y, ⟨hy_gt_M, hy_lt_3⟩⟩ (fun _ prev => step_sub prev)
+  let y_back : ℕ → ℝ := fun k => (y_seq k).1
+  have hy_back_anti : StrictAnti y_back := by
+    refine strictAnti_nat_of_succ_lt fun k => ?_
+    exact (Classical.choose_spec (hback_step (y_seq k).1 (y_seq k).2)).1.2
+  have hy_back_step : ∀ k : ℕ, y_back k ∈ Set.Ioo M 3 ∧ g (y_back (k + 1)) = y_back k := fun k =>
+    ⟨(y_seq k).2, (Classical.choose_spec (hback_step (y_seq k).1 (y_seq k).2)).2⟩
+  have hy_back_tend : Tendsto y_back atTop (nhds M) := by
+    have hbdd : BddBelow (Set.range y_back) := ⟨M, fun _ ⟨k, hk⟩ => hk ▸ (y_seq k).2.1.le⟩
+    have htend := tendsto_atTop_ciInf hy_back_anti.antitone hbdd
+    set L := ⨅ k : ℕ, y_back k
+    have hL_ge_M : M ≤ L := le_ciInf fun k => (y_seq k).2.1.le
+    have hL_lt_3 : L < 3 := lt_of_le_of_lt (ciInf_le hbdd 0) hy_lt_3
+    have htend_shift : Tendsto (fun k : ℕ => g (y_back (k + 1))) atTop (nhds L) := by
+      have heq : (fun k : ℕ => g (y_back (k + 1))) = y_back :=
+        funext fun k => (hy_back_step k).2
+      rw [heq]; exact htend
+    have htend_comp : Tendsto (fun k : ℕ => g (y_back (k + 1))) atTop (nhds (g L)) :=
+      (hcontAt_pos L (by linarith [hM_gt2])).tendsto.comp (htend.comp (tendsto_add_atTop_nat 1))
+    have hL_fix : g L = L := tendsto_nhds_unique htend_comp htend_shift
+    have hL_eq_M : L = M := by
+      rcases eq_or_lt_of_le hL_ge_M with h | h
+      · exact h.symm
+      · exfalso; exact (hgt_id_M L ⟨h, hL_lt_3.le⟩).ne hL_fix.symm
+    rwa [hL_eq_M] at htend
   have hstep : ∀ k : ℕ, g ((2 * k + 5 : ℕ) : ℝ) = ((3 * k + 8 : ℕ) : ℝ) ∧
       g ((2 * k + 6 : ℕ) : ℝ) = ((k + 3 : ℕ) : ℝ) := by
     intro k
@@ -2715,7 +3989,7 @@ theorem chamberland_theorem_6_1 (g : ℝ → ℝ) (hg_cont : Continuous g)
         have hpar : (2 * k + 6) % 2 = 0 := by omega
         simp [hpar]; omega
       rw [hg_int _ (by omega), hs]
-  obtain ⟨x, hx56, hx_orb⟩ := chamberlandF_interval_climb g hg_cont hstep
+  obtain ⟨x, hx56, hx_orb⟩ := chamberlandF_interval_climb g hg_cont hg_maps hstep
   have hx_strict : StrictMono (fun k : ℕ => g^[k] x) := by
     refine strictMono_nat_of_lt_succ fun k => ?_
     have hgap : ((2 * k + 6 : ℕ) : ℝ) < ((2 * (k + 1) + 5 : ℕ) : ℝ) := by
@@ -2726,8 +4000,9 @@ theorem chamberland_theorem_6_1 (g : ℝ → ℝ) (hg_cont : Continuous g)
     have h1 : B ≤ (k : ℝ) := le_trans (Nat.le_ceil B) (by exact_mod_cast hk)
     have h2 : (k : ℝ) ≤ ((2 * k + 5 : ℕ) : ℝ) := by exact_mod_cast (by omega : k ≤ 2 * k + 5)
     exact le_trans (le_trans h1 h2) (hx_orb k).1
-  exact ⟨⟨z, hz_ioo23, hz_fix3', (hgt_id_M z ⟨lt_of_lt_of_le hb_gt_M hz_icc.1, hz_ioo23.2.le⟩).ne'⟩,
-    ⟨M, ⟨hM_gt2, hM_lt3⟩, hM_fix, y, ⟨hy_gt_M, hy_lt_3⟩, hy_eq, hy_gt_M.ne'⟩,
+  exact ⟨⟨z, hz_ioo23, hz_fix3', hz_ne1, hz_ne2⟩,
+    ⟨⟨hM_gt2, hM_lt3⟩, hM_fix, y, ⟨hy_gt_M, hy_lt_3⟩, hy_eq, hy_gt_M.ne',
+      y_back, rfl, hy_back_step, hy_back_tend⟩,
     ⟨x, by linarith [hx56.1], hx_strict, hx_tend⟩⟩
 
 /-- Non-vacuity witness strictly above `2^27`: `chamberlandF` interpolates `shortcutStep` at `2^28 + 1`. -/

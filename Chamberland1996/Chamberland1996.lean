@@ -4,13 +4,94 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import CollatzSynthesis.Chamberland1996
 
--- Compile-time axiom audit: confirms zero `sorryAx`, zero `Lean.ofReduceBool`, and standard axioms only.
+-- Compile-time declaration presence checks (`#check`) and axiom audits (`#print axioms`):
+-- confirms zero `sorryAx`, zero `Lean.ofReduceBool`, and standard axioms only.
+#check CollatzSynthesis.Chamberland1996.chamberlandF
+#check CollatzSynthesis.Chamberland1996.chamberlandF'
+#check CollatzSynthesis.Chamberland1996.chamberlandF''
+#check CollatzSynthesis.Chamberland1996.chamberlandF'''
+#check CollatzSynthesis.Chamberland1996.schwarzianDeriv
+#check CollatzSynthesis.Chamberland1996.chamberlandMu
+#check CollatzSynthesis.Chamberland1996.chamberlandCrit
+#check CollatzSynthesis.Chamberland1996.chamberlandTwoCycleBasin
+#check CollatzSynthesis.Chamberland1996.SingerBlokhLyubichBimodal
+#check CollatzSynthesis.Chamberland1996.SingerBlokhLyubichOnI2
+#check CollatzSynthesis.Chamberland1996.IsAttractedToPeriodic
+#check CollatzSynthesis.Chamberland1996.chamberlandRf
+#check CollatzSynthesis.Chamberland1996.IsAttractingPeriodicInI3
+#check CollatzSynthesis.Chamberland1996.chamberlandSf
+#check CollatzSynthesis.Chamberland1996.chamberlandUf
+#check CollatzSynthesis.Chamberland1996.chamberlandUf0
+#check CollatzSynthesis.Chamberland1996.chamberlandUfInf
+
+#check CollatzSynthesis.Chamberland1996.chamberlandF_eq
+#check CollatzSynthesis.Chamberland1996.chamberlandF_nat
+#check CollatzSynthesis.Chamberland1996.continuous_chamberlandF
+#check CollatzSynthesis.Chamberland1996.continuous_chamberlandF'
+#check CollatzSynthesis.Chamberland1996.chamberlandF_ge_half
+#check CollatzSynthesis.Chamberland1996.chamberlandF_mapsTo_nonneg
+#check CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF
+#check CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF'
+#check CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF''
+#check CollatzSynthesis.Chamberland1996.deriv_chamberlandF
+#check CollatzSynthesis.Chamberland1996.deriv2_chamberlandF
+#check CollatzSynthesis.Chamberland1996.deriv3_chamberlandF
+#check CollatzSynthesis.Chamberland1996.chamberland_lemma_2_1
+#check CollatzSynthesis.Chamberland1996.chamberlandF_fixed_iff
+#check CollatzSynthesis.Chamberland1996.chamberlandMu_spec
+#check CollatzSynthesis.Chamberland1996.chamberlandMu_half_mem
+#check CollatzSynthesis.Chamberland1996.chamberlandMu_strictMono
+#check CollatzSynthesis.Chamberland1996.chamberlandMu_exhaustive
+#check CollatzSynthesis.Chamberland1996.chamberlandCrit_spec
+#check CollatzSynthesis.Chamberland1996.chamberlandCrit_half_mem
+#check CollatzSynthesis.Chamberland1996.chamberlandCrit_strictMono
+#check CollatzSynthesis.Chamberland1996.chamberlandCrit_exhaustive
+#check CollatzSynthesis.Chamberland1996.chamberland_lemma_2_2
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_3_1
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_3_2
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_3_2_measure_zero
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_3_3
+#check CollatzSynthesis.Chamberland1996.chamberlandUfInf_subset_Uf
+#check CollatzSynthesis.Chamberland1996.chamberlandUf_eq_union
+#check CollatzSynthesis.Chamberland1996.chamberlandUf0_disjoint_UfInf
+#check CollatzSynthesis.Chamberland1996.chamberlandMu3_mem_Uf0
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_4_2
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_4_3
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_4_4
+#check CollatzSynthesis.Chamberland1996.chamberland_theorem_6_1
+#check CollatzSynthesis.Chamberland1996.chamberland_above_sieve_witness
+
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandF_eq
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandF_nat
+#print axioms CollatzSynthesis.Chamberland1996.continuous_chamberlandF
+#print axioms CollatzSynthesis.Chamberland1996.continuous_chamberlandF'
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandF_ge_half
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandF_mapsTo_nonneg
+#print axioms CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF
+#print axioms CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF'
+#print axioms CollatzSynthesis.Chamberland1996.hasDerivAt_chamberlandF''
+#print axioms CollatzSynthesis.Chamberland1996.deriv_chamberlandF
+#print axioms CollatzSynthesis.Chamberland1996.deriv2_chamberlandF
+#print axioms CollatzSynthesis.Chamberland1996.deriv3_chamberlandF
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_lemma_2_1
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandF_fixed_iff
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandMu_spec
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandMu_half_mem
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandMu_strictMono
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandMu_exhaustive
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandCrit_spec
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandCrit_half_mem
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandCrit_strictMono
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandCrit_exhaustive
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_lemma_2_2
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_3_1
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_3_2
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_3_2_measure_zero
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_3_3
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandUfInf_subset_Uf
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandUf_eq_union
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandUf0_disjoint_UfInf
+#print axioms CollatzSynthesis.Chamberland1996.chamberlandMu3_mem_Uf0
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_4_2
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_4_3
 #print axioms CollatzSynthesis.Chamberland1996.chamberland_theorem_4_4

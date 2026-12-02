@@ -1,0 +1,25 @@
+/-
+Copyright (c) 2026 Ignatius Pang.
+SPDX-License-Identifier: Apache-2.0
+-/
+module
+
+public import CollatzLean.MatthewsWatts1984
+
+-- Compile-time axiom audit: confirms zero `sorryAx`, zero `Lean.ofReduceBool`, and standard axioms only.
+#print axioms CollatzLean.MatthewsWatts1984.AdicInt.ofInt_injective
+#print axioms CollatzLean.MatthewsWatts1984.AdicInt.equivPadicInt2
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_1_affine_step
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_1_affine_step_adic
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_3_haar_iff
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_3_haar_preserving
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_3_noncoprime_foil
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_4_itinerary_bijection
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_5_strong_mixing
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.matthews_watts_lemma_5_strong_mixing_cylUnion
+#print axioms CollatzLean.MatthewsWatts1984.GenHasseMap.wirsching_theorem_2_12_ergodic
+#print axioms CollatzLean.MatthewsWatts1984.three_x_plus_one_haar_mixing_ergodic
+#print axioms CollatzLean.MatthewsWatts1984.fiveXPlusOne_step_13
+#print axioms CollatzLean.MatthewsWatts1984.fiveXPlusOne_step_17
+#print axioms CollatzLean.MatthewsWatts1984.five_x_plus_one_mixing_yet_nontrivial_integer_cycles
+#print axioms CollatzLean.MatthewsWatts1984.matthews_watts_gt_two_pow_27_cylinder_witness

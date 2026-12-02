@@ -1,0 +1,9 @@
+name = "lagarias1990"
+version = "0.1.0"
+defaultTargets = ["Lagarias1990"]
+
+[[lean_lib]]
+name = "CollatzLean"
+
+[[lean_lib]]
+name = "Lagarias1990"

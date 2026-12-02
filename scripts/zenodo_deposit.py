@@ -10,6 +10,8 @@ Zenodo Sandbox (--sandbox), and publishing a minted DataCite DOI (--publish).
 Loop-free functional implementation (map / filter / itertools / tuple only).
 """
 
+from __future__ import annotations
+
 import argparse
 from itertools import chain
 import json
@@ -34,6 +36,9 @@ INCLUDE_DIRS = (
     "Crandall1978",
     "HicksMullenYucasZavislak2008",
     "Tao2022",
+    "Lagarias1990",
+    "MatthewsWatts1984",
+    "Monks2006",
     "scripts",
 )
 
@@ -57,13 +62,13 @@ def build_metadata(version: str) -> dict:
     return {
         "metadata": {
             "title": (
-                "collatz-ccchallenge: Standalone Lean 4 Formalizations of Six "
+                "collatz-ccchallenge: Standalone Lean 4 Formalisations of Nine "
                 "Collatz Conjecture Literature Papers"
             ),
             "upload_type": "software",
             "description": (
-                "<p><strong>collatz-ccchallenge</strong> provides six self-contained, "
-                "standalone Lean 4 (<code>v4.36.0</code>) formalizations organized one paper "
+                "<p><strong>collatz-ccchallenge</strong> provides nine self-contained, "
+                "standalone Lean 4 (<code>v4.36.0</code>) formalisations organised one paper "
                 "per folder for independent audit under the Collatz Conjecture Challenge "
                 "(<code>ccchallenge</code>). Every folder builds with zero "
                 "<code>sorryAx</code>, zero <code>Lean.ofReduceBool</code> "
@@ -102,6 +107,21 @@ def build_metadata(version: str) -> dict:
                 "1.17, 7.1, 7.3, and 7.8 (monotonicity), Corollary 6.3, and Lemmas 1.12, 2.1, "
                 "2.2 (general CLT/Chernoff), 4.1, 6.2, 7.2, 7.4, and 7.6&ndash;7.10 "
                 "(holding-time and stopped-time concentration).</li>"
+                "<li><strong>Lagarias1990/ (Mathlib-free, Init/Std only):</strong> Rational "
+                "<code>Z_(2)</code> cycles, Theorem 2.1, Corollaries 2.1a&ndash;2.1b, "
+                "<code>Z(d, k)</code> strata, Theorems 3.4, 3.5, and 4.1, generalised "
+                "<code>T_{2,b,c}</code>, and a 28-step rational cycle witness above "
+                "<code>2^27</code>.</li>"
+                "<li><strong>MatthewsWatts1984/ (Lean 4 + Mathlib):</strong> "
+                "<code>AdicInt d</code>, <code>AdicInt 2 ~=+* Z_[2]</code>, Lemmas 1, 3 "
+                "(Haar iff), 4 (itinerary bijection), 5 and Corollary 1 (strong mixing / "
+                "ergodicity), <code>5x + 1</code> cycles (<code>13, 17</code>), and an "
+                "<code>alpha = 28</code> cylinder witness.</li>"
+                "<li><strong>Monks2006/ (Lean 4 + Mathlib):</strong> Backtrack graph and "
+                "<code>FeasibleVec</code>, Lemmas 2.1&ndash;2.7, Lemmas 3.1&ndash;3.8 "
+                "(<code>R = {0, 1, 2, 4, 8} mod 9</code>), Main Theorem 1.1, Corollaries "
+                "1.2&ndash;1.3, <code>9 + 14N</code> minimal progression, and a witness "
+                "above <code>2^27</code>.</li>"
                 "</ul>"
                 "<p><strong>AI-Assistance Disclosure:</strong> Developed with AI assistance "
                 "(Claude Opus 4.6 and Gemini via Antigravity IDE) and machine-checked "
@@ -131,6 +151,9 @@ def build_metadata(version: str) -> dict:
                 "Crandall 1978",
                 "Hicks-Mullen-Yucas-Zavislak 2008",
                 "Tao 2022",
+                "Lagarias 1990",
+                "Matthews-Watts 1984",
+                "Monks 2006",
             ],
             "license": "Apache-2.0",
             "access_right": "open",
@@ -308,7 +331,7 @@ def run_deposition(args: argparse.Namespace) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Package and deposit collatz-ccchallenge on Zenodo.")
-    parser.add_argument("--version", default="v1.0.0", help="Release tag/version label (default: v1.0.0).")
+    parser.add_argument("--version", default="v1.1.0", help="Release tag/version label (default: v1.1.0).")
     parser.add_argument("--package", action="store_true", help="Build clean zip under dist/ only (no API calls).")
     parser.add_argument("--reserve", action="store_true", help="Create empty draft and print reserved DOI only.")
     parser.add_argument("--deposition-id", type=int, default=None, help="Existing draft deposition ID to update.")
@@ -331,4 +354,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# APAF Bioinformatics | scripts/zenodo_deposit.py | Approved | 2026-11-30
+# APAF Bioinformatics | scripts/zenodo_deposit.py | Approved | 2026-12-02

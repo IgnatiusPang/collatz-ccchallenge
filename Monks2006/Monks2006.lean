@@ -1,0 +1,38 @@
+/-
+Copyright (c) 2026 Ignatius Pang.
+SPDX-License-Identifier: Apache-2.0
+-/
+import CollatzAnalytic.MonksAPSufficiency
+
+-- Compile-time axiom audit: confirms zero `sorryAx`, zero `Lean.ofReduceBool`, and standard axioms only.
+#print axioms CollatzAnalytic.MonksAPSufficiency.shortcutT_embeds_collatz
+#print axioms CollatzAnalytic.MonksAPSufficiency.even_pow_ancestor_lift
+#print axioms CollatzAnalytic.MonksAPSufficiency.odd_branch_ancestor_lift
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_1
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_2
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_3
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_4
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_5
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_6
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_2_7
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_1
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_2
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_3
+#print axioms CollatzAnalytic.MonksAPSufficiency.two_primitive_root_three_pow
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_4
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_5_i
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_5_ii
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_6
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_6_of_not_dvd_three
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_7
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_8
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_lemma_3_8_of_not_dvd_three
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_theorem_1_1
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_theorem_1_1_coprime3_ancestor
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_ap_no_ancestor_when_three_dvd_B
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_ap_sufficiency_iff
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_ap_sufficiency_pos_iff
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_corollary_1_2
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_corollary_1_3
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_minimal_ap_9_14_sufficient
+#print axioms CollatzAnalytic.MonksAPSufficiency.monks_above_sieve_witness

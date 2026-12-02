@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use these Lean 4 formalizations, please cite them using this metadata."
-title: "collatz-ccchallenge: Standalone Lean 4 Formalizations of Collatz Conjecture Literature"
+message: "If you use these Lean 4 formalisations, please cite them using this metadata."
+title: "collatz-ccchallenge: Standalone Lean 4 Formalisations of Collatz Conjecture Literature"
 type: software
 authors:
   - family-names: "Pang"
@@ -8,8 +8,8 @@ authors:
     affiliation: "Australian Proteome Analysis Facility (APAF), Macquarie University"
     orcid: "https://orcid.org/0000-0001-9703-5741"
 license: Apache-2.0
-version: "1.0.0"
-date-released: "2026-11-30"
+version: "1.1.0"
+date-released: "2026-12-02"
 doi: "10.5281/zenodo.24682231"
 references:
   - type: software

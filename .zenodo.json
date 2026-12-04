@@ -29,9 +29,10 @@
   ],
   "license": "Apache-2.0",
   "access_right": "open",
+  "version": "v1.1.0",
   "related_identifiers": [
     {
-      "identifier": "10.5281/zenodo.24649155",
+      "identifier": "10.5281/zenodo.24649154",
       "relation": "isDerivedFrom",
       "resource_type": "software"
     }

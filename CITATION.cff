@@ -9,8 +9,9 @@ authors:
     orcid: "https://orcid.org/0000-0001-9703-5741"
 license: Apache-2.0
 version: "1.1.0"
-date-released: "2026-12-02"
-doi: "10.5281/zenodo.24682231"
+date-released: "2026-12-04"
+repository-code: "https://github.com/IgnatiusPang/collatz-ccchallenge"
+doi: "10.5281/zenodo.24682230"
 references:
   - type: software
     title: "collatz-lean4-verified: Machine-Checked Partial Results, Reusable (2, 3) Diophantine Theorems, and Formal Barrier Atlas"
